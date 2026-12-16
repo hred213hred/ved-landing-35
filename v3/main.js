@@ -321,7 +321,7 @@ function storyHTML(w) {
       <h2 class="story__name">${w.name}</h2>
       <p class="story__role">${w.role}</p>
       <p class="story__lead">${leadOf(w)}</p>
-      ${qa.length ? `<div class="story__qa">${qa.map(({ q, a }, i) => `<section class="qa${i ? '' : ' is-on'}" data-qi="${i}"><h3 class="qa__q">${q}</h3>${a.map((t) => `<p class="qa__a">${t}</p>`).join('')}</section>`).join('')}</div>
+      ${qa.length ? `<div class="story__qa">${qa.map(({ q, a }, i) => `<section class="qa${i ? '' : ' is-on'}" data-qi="${i}">${q ? `<h3 class="qa__q">${q}</h3>` : ''}${a.map((t) => `<p class="qa__a">${t}</p>`).join('')}</section>`).join('')}</div>
       ${qa.length > 1 ? `<div class="qa-nav">${qa.map((_, i) => `<button type="button" data-qi="${i}" class="${i ? '' : 'is-on'}" aria-label="Вопрос ${i + 1} из ${qa.length}"></button>`).join('')}</div>` : ''}` : ''}
     </div>
   </article>`;
