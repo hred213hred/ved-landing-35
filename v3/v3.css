@@ -1248,15 +1248,11 @@ html.is-locked, html.is-locked body { overflow: hidden; overscroll-behavior: non
 }
 
 /* вступительный текст редакции между первым экраном и героями */
-.v3 .intro { position: relative; z-index: 2; padding: 10vh 0 8vh; }
+.v3 .intro { position: relative; z-index: 2; padding: 10vh 0 8vh;
+  background: linear-gradient(rgba(var(--bg-rgb),0), rgba(var(--bg-rgb),.92) 12%, rgba(var(--bg-rgb),.92) 88%, rgba(var(--bg-rgb),0)); }
 .v3 .intro__inner { position: relative; isolation: isolate; max-width: 920px; margin-inline: auto;
   font-size: clamp(21px, 2.8vw, 36px); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; color: #fff;
   text-shadow: 0 2px 18px rgb(13 13 15 / 85%); }
-/* край живой волны не должен размывать первые буквы */
-.v3 .intro__inner::before { content: ''; position: absolute; inset: -40px calc(-1 * var(--gutter, 24px)); z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--background, #0b0b0d) var(--gutter, 24px), var(--background, #0b0b0d) calc(100% - var(--gutter, 24px)), transparent);
-  -webkit-mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
-  opacity: .88; }
 .v3 .intro p { margin: 0; text-wrap: balance; }
 .v3 .intro p + p { margin-top: 1.25em; }
 .v3 .intro strong { font-weight: 600; color: #fff; }
