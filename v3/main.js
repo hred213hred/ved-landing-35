@@ -477,16 +477,35 @@ addEventListener('popstate', () => {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-share]'); if (!b) return;
   const id = b.dataset.share;
-  const url = location.origin + location.pathname + (id ? `#w${id}` : '');
-  try {
+  // ссылка ведёт сразу на карточку героя (#w12). Внутри превью-артефакта страница живёт во фрейме —
+  // тогда берём адрес самой страницы артефакта из referrer, иначе ссылка была бы на служебный домен фрейма
+  let base = location.origin + location.pathname;
+  try { if (window.top !== window && /\/artifact\//.test(document.referrer)) base = document.referrer.split('#')[0]; } catch { /* нет доступа */ }
+  const url = base + (id ? `#w${id}` : '');
+  // мобайл (сенсорный экран) — штатное окно «Поделиться»; десктоп — просто копируем и пишем «Скопировано»
+  const mobile = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  if (mobile && navigator.share) {
     const w = id && WINNERS.find((x) => x.id === +id);
-    if (navigator.share) await navigator.share({ title: w ? `${w.name} — 35 до 35 | ВЕДЫ` : '35 до 35 — ВЕДЫ', url });
-    else {
-      await navigator.clipboard.writeText(url);
-      if (b.id === 'dShare') { b.classList.add('is-done'); setTimeout(() => b.classList.remove('is-done'), 1600); } // иконка: всплывашка вместо замены текста
-      else { const t = b.textContent; b.textContent = 'Ссылка скопирована'; setTimeout(() => { b.textContent = t; }, 1600); }
-    }
-  } catch { /* отмена */ }
+    try { await navigator.share({ title: w ? `${w.name} — 35 до 35 | ВЕДЫ` : '35 до 35 — ВЕДЫ', url }); return; }
+    catch (err) { if (err?.name === 'AbortError') return; } // отмена — ничего не делаем; ошибка — копируем
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch { /* во фрейме буфер может быть закрыт */ }
+  if (!ok) {
+    const ta = Object.assign(document.createElement('textarea'), { value: url });
+    ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch { /* ничего */ }
+    ta.remove();
+  }
+  const msg = ok ? 'Скопировано' : 'Не удалось скопировать';
+  if (b.id === 'dShare') { // иконка: всплывашка под кнопкой
+    const t = b.querySelector('.drawer__toast'); if (t) t.textContent = msg;
+    b.classList.add('is-done'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('is-done'), 1800);
+  } else {
+    b.dataset.label ??= b.textContent; b.textContent = msg;
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 1800);
+  }
 });
 
 // ---------- вступительный текст: варианты подачи для сравнения (?iv=N, переключатель внизу слева) ----------
