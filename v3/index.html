@@ -3,6 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    html.gated body > *:not(.gate) { display: none !important; }
+    .gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #0b0b0d; color: #fff; font-family: 'Exo 2', system-ui, sans-serif; }
+    html:not(.gated) .gate { display: none; }
+    .gate form { width: 100%; max-width: 320px; display: grid; gap: 12px; }
+    .gate h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+    .gate input { height: 52px; padding: 0 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: rgba(255,255,255,.06); color: #fff; font: inherit; font-size: 16px; outline: none; }
+    .gate input:focus { border-color: #f2e600; }
+    .gate button { height: 52px; border: 0; border-radius: 12px; background: #f2e600; color: #0b0b0d; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .gate p { margin: 0; min-height: 20px; font-size: 14px; color: #ff6b6b; }
+  </style>
+  <script>
+    (function () {
+      var H = 'f189f6e236860d5ded6622a7a2e5ade9ba848cfcad81586335a6df97edba2eca';
+      var de = document.documentElement;
+      try { if (localStorage.getItem('gate35') === H) return; } catch (e) {}
+      de.classList.add('gated');
+      function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+      document.addEventListener('DOMContentLoaded', function () {
+        var g = document.createElement('div');
+        g.className = 'gate';
+        g.innerHTML = '<form><h1>35 до 35</h1><input type="password" placeholder="Пароль" autocomplete="current-password" autofocus /><button type="submit">Войти</button><p></p></form>';
+        document.body.appendChild(g);
+        var f = g.querySelector('form'), inp = g.querySelector('input'), msg = g.querySelector('p');
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          crypto.subtle.digest('SHA-256', new TextEncoder().encode(inp.value.trim())).then(function (d) {
+            if (hex(d) === H) {
+              try { localStorage.setItem('gate35', H); } catch (e) {}
+              de.classList.remove('gated');
+              g.remove();
+              window.dispatchEvent(new Event('resize'));
+            } else {
+              msg.textContent = 'Неверный пароль';
+              inp.select();
+            }
+          });
+        });
+      });
+    })();
+  </script>
   <title>Спецпроект ВЕДов «35 до 35»</title>
   <!-- шрифт и библиотеки лежат у нас (vendor/), без внешних серверов -->
   <link rel="preload" href="../vendor/fonts/exo2-cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin />
