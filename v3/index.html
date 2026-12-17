@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>35 до 35: кто сегодня формирует культуру? | ВЕДЫ</title>
+  <title>Спецпроект ВЕДов «35 до 35»</title>
   <!-- шрифт и библиотеки лежат у нас (vendor/), без внешних серверов -->
   <link rel="preload" href="../vendor/fonts/exo2-cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../vendor/fonts/exo2.css" />
@@ -30,17 +30,12 @@
   <canvas class="scene" id="scene" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <header class="top" data-hv="3">
-    <div class="top__ticker" aria-hidden="true"><span>35 до 35 · рейтинг ВЕДов · 35 молодых героев, которые формируют культуру · 35 до 35 · рейтинг ВЕДов · 35 молодых героев, которые формируют культуру · </span></div>
+  <header class="top">
     <div class="top__row">
       <a class="logo" href="https://ved.vedomosti.ru" aria-label="ВЕДЫ — на главную">
         <img src="../assets/logo_ved.svg" alt="" width="70" height="30" />
       </a>
-      <span class="top__sub">35 до 35</span>
-      <div class="top__right">
-      </div>
     </div>
-    <i class="top__progress" aria-hidden="true"></i>
   </header>
 
 
@@ -60,12 +55,14 @@
       </div>
     </section>
 
-    <!-- вступительный текст редакции, дословно -->
+    <!-- вступительный текст редакции: пять абзацев, акценты полужирным -->
     <section class="intro" id="intro">
       <div class="wrap intro__inner">
-        <p>«ВЕДы» встретились с теми, кто уже сегодня меняет культурную среду: заглянули за кулисы съемочных площадок, вышли за пределы мегаполисов и расширили рамки привычного представления об искусстве. Они молодые творцы, не старше 35 лет. Многие из них входят в творческое молодежное сообщество «Таврида.АРТ», которое объединяет талантливых представителей разных направлений искусства со всей страны. У каждого героя свой путь, амбиции и достижения, но всех объединяет стремление развивать современную российскую культуру.</p>
+        <p>«ВЕДы» встретились с теми, кто уже сегодня <strong>меняет культурную среду</strong>: заглянули за кулисы съемочных площадок, вышли за пределы мегаполисов и расширили рамки привычного представления об искусстве.</p>
+        <p><strong>Они молодые творцы, не старше 35 лет.</strong> Многие из них входят в творческое молодежное сообщество <strong data-brand>«Таврида.АРТ»</strong>, которое объединяет талантливых представителей разных направлений искусства со всей страны.</p>
+        <p>У каждого героя свой путь, амбиции и достижения, но всех объединяет стремление <strong>развивать современную российскую культуру</strong>.</p>
         <p>Из историй наших героев вы узнаете, как превратить сельский дом культуры в прогрессивный музей, практически в одиночку вывести театр из кризиса и научиться использовать свет как самостоятельный художественный материал.</p>
-        <p>Наши друзья из проекта «Таврида.АРТ» и составили этот рейтинг. Мы познакомим с открытиями и успехами героев, а также с их взглядом на творчество.</p>
+        <p>Наши друзья из проекта <strong data-brand>«Таврида.АРТ»</strong> и составили этот рейтинг. Мы познакомим с открытиями и успехами героев, а также с их взглядом на творчество.</p>
       </div>
     </section>
 
@@ -110,8 +107,8 @@
 
   <dialog class="drawer" id="drawer" aria-label="История героя">
     <div class="drawer__bar">
-      <button class="drawer__nav" id="dPrev" type="button" aria-label="Предыдущий герой">←</button>
-      <button class="drawer__nav" id="dNext" type="button" aria-label="Следующий герой">→</button>
+      <button class="drawer__nav" id="dPrev" type="button" aria-label="Предыдущий герой"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16m-4-4 4 4-4 4" transform="rotate(180 10 10)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="drawer__nav" id="dNext" type="button" aria-label="Следующий герой"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="drawer__share" id="dShare" type="button" data-share="" aria-label="Поделиться героем" title="Поделиться"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><i class="drawer__toast" aria-hidden="true">Скопировано</i></button>
       <div class="card-switch"><button type="button" data-card-step="-1" aria-label="Предыдущий вариант">‹</button><b id="cardName"></b><button type="button" data-card-step="1" aria-label="Следующий вариант">›</button></div>
       <button class="drawer__close" id="dClose" type="button" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>

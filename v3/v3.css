@@ -17,12 +17,13 @@ html::-webkit-scrollbar-thumb:hover { background: #4a4a55; }
 
 /* ---------- шапка ---------- */
 .v3 .top {
-  height: 64px; padding: 0 24px;
-  display: flex; justify-content: space-between; align-items: center; /* логотип слева, как на ved.vedomosti.ru; справа — «поделиться» */
-  background: rgba(13, 13, 15, .72); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  border-bottom: 1px solid var(--line);
+  position: absolute; inset: 0 0 auto; z-index: 20;
+  height: 60px;
+  display: grid; place-items: center;
+  pointer-events: none;
   transition: transform .45s var(--ease);
 }
+.v3 .top .logo { pointer-events: auto; }
 .v3 .top.is-hidden { transform: translateY(-100%); }
 .top__right { justify-self: end; display: flex; gap: 6px; align-items: center; }
 .top__link {
@@ -38,9 +39,6 @@ html::-webkit-scrollbar-thumb:hover { background: #4a4a55; }
 /* ---------- hero ---------- */
 .v3 .hero { position: relative; justify-content: flex-start; padding: 104px 0 0; }
 body.v3 { overscroll-behavior-y: none; } /* без «резиновой» оттяжки страницы: фон из частиц закреплён, а слои страницы уезжали бы от него */
-.v3 .hero::before { content: ''; position: absolute; inset: -60vh 0 0; z-index: -1; pointer-events: none; /* затемнение продолжается выше страницы — при оттягивании экрана на iPhone не видно его верхнего края */
-  background: linear-gradient(90deg, rgba(var(--bg-rgb),.9) 0%, rgba(var(--bg-rgb),.6) 45%, rgba(var(--bg-rgb),.2) 75%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 45vh), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 45vh), transparent); }
 .v3 .hero__inner { justify-content: center; }
 .kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; font-size: 13px; font-weight: 800;
   letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
@@ -104,7 +102,7 @@ body.v3 { overscroll-behavior-y: none; } /* без «резиновой» отт
 .v3 .outro { position: relative; }
 .winners__head { margin-bottom: 22px; }
 .winners__title { font-size: clamp(44px, 6vw, 96px); line-height: .9; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; margin: 0; }
-.bar { position: sticky; top: 64px; z-index: 11; display: flex; align-items: center; gap: 10px; padding: 10px 0;
+.bar { position: sticky; top: 60px; z-index: 11; display: flex; align-items: center; gap: 10px; padding: 10px 0;
   transition: top .45s var(--ease); }
 .bar::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0;
   background: rgba(var(--bg-rgb),.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -205,7 +203,7 @@ body.v3 { overscroll-behavior-y: none; } /* без «резиновой» отт
 @keyframes drawerIn { from { transform: translateX(100%); } }
 @keyframes drawerOut { to { transform: translateX(100%); } }
 .drawer__bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.drawer__nav { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; font-size: 18px; transition: border-color .2s, color .2s; }
+.drawer__nav { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; display: grid; place-items: center; padding: 0; transition: border-color .2s, color .2s; }
 .drawer__nav:hover { border-color: #fff; }
 .drawer__pos { font-size: 14px; color: var(--muted); font-weight: 700; margin: 0 6px; }
 .drawer__close { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: #000; display: grid; place-items: center; padding: 0; }
@@ -227,7 +225,7 @@ body.v3 { overscroll-behavior-y: none; } /* без «резиновой» отт
   .chapter__in { gap: 3vw; }
 }
 @media (max-width: 820px) {
-  .v3 .top { padding: 0 14px; height: 56px; }
+  .v3 .top { padding: 0 14px; }
   .v3 .top__badge { font-size: 14px; }
   .top__share { padding: 7px 12px; font-size: 13px; }
   .top__link { padding: 7px 10px; font-size: 13px; }
@@ -248,8 +246,7 @@ body.v3 { overscroll-behavior-y: none; } /* без «резиновой» отт
   .wavezone { height: 90vh; }
   .v3 .outro__stage { height: 74vh; }
   .foot { flex-direction: column; gap: 6px; }
-  .v3 .top { height: 56px; }
-  .bar { top: 56px; flex-wrap: wrap; }
+  .bar { flex-wrap: wrap; }
   .bar__chips { flex: 1 1 100%; order: 2; }
   .bar__arr { display: none; }
   .search { flex: 1; width: auto; }
@@ -766,7 +763,8 @@ body:not([data-bg="silk"]) .v3 .outro .reveal-words .w.on, body.v3:not([data-bg=
 
 /* =================== шапка + прилипшие фильтры = одно целое =================== */
 /* панель встаёт ровно под реальную высоту шапки (у вариантов 56–122px) */
-.v3 main .bar { top: var(--top-h, 64px); }
+.v3 main .bar { top: var(--top-h, 60px); }
+@media (max-width: 767px) { .v3 .top { height: 54px; } .v3 main .bar { top: 54px; } }
 .v3 .top.is-hidden ~ main .bar { top: 0; }
 /* подложка прилипшей панели уходит под шапку до верха экрана: плавающие шапки (пилюля, карточка, островки, скругление)
    лежат на одной плашке с фильтрами, без «дыр», через которые просвечивает контент */
@@ -1250,12 +1248,21 @@ html.is-locked, html.is-locked body { overflow: hidden; overscroll-behavior: non
 }
 
 /* вступительный текст редакции между первым экраном и героями */
-.v3 .intro { position: relative; z-index: 2; padding: 10vh 0 8vh;
-  background: linear-gradient(rgba(var(--bg-rgb),0), rgba(var(--bg-rgb),.92) 12%, rgba(var(--bg-rgb),.92) 88%, rgba(var(--bg-rgb),0)); }
-.v3 .intro p { max-width: 760px; }
-.v3 .intro p { margin: 0 0 1.1em; font-size: 19px; line-height: 1.55; font-weight: 600; color: #ecebf1; text-wrap: pretty; }
+.v3 .intro { position: relative; z-index: 2; padding: 10vh 0 8vh; }
+.v3 .intro__inner { position: relative; isolation: isolate; max-width: 920px; margin-inline: auto;
+  font-size: clamp(21px, 2.8vw, 36px); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; color: #fff;
+  text-shadow: 0 2px 18px rgb(13 13 15 / 85%); }
+/* край живой волны не должен размывать первые буквы */
+.v3 .intro__inner::before { content: ''; position: absolute; inset: -40px calc(-1 * var(--gutter, 24px)); z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--background, #0b0b0d) var(--gutter, 24px), var(--background, #0b0b0d) calc(100% - var(--gutter, 24px)), transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  opacity: .88; }
+.v3 .intro p { margin: 0; text-wrap: balance; }
+.v3 .intro p + p { margin-top: 1.25em; }
+.v3 .intro strong { font-weight: 600; color: #fff; }
+.v3 .intro strong[data-brand] { white-space: nowrap; }
 
-@media (max-width: 820px) { .v3 .intro { padding: 56px 0 24px; } .v3 .intro:not([data-iv]) p { font-size: 17px; } }
+@media (max-width: 820px) { .v3 .intro { padding: 56px 0 24px; } }
 
 /* ---------- вступление: варианты подачи (?iv=N) ---------- */
 .iv-switch { right: auto; left: 16px; }
@@ -1265,8 +1272,7 @@ html.is-locked, html.is-locked body { overflow: hidden; overscroll-behavior: non
 /* весь вступительный текст — один голос: одинаковый кегль, начертание и цвет у всех абзацев */
 .v3 .intro[data-iv] p { max-width: none; font-size: 18px; line-height: 1.55; font-weight: 600; color: #ecebf1; margin: 0 0 1em; }
 @media (min-width: 821px) { .v3 .intro[data-iv] p { font-size: 20px; } }
-.intro .iv-center { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; text-align: left; } /* блок по центру, строки — от левого края: так читать удобнее */
-.intro .iv-center::before { content: ""; position: absolute; inset: -14% -18%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--bg-rgb),.92) 55%, rgba(var(--bg-rgb),0)); }
+.intro .iv-center { position: relative; z-index: 2; max-width: 920px; margin: 0 auto; text-align: left; } /* блок по центру, строки — от левого края: так читать удобнее */
 .intro .iv-col { position: relative; z-index: 2; }
 .intro .iv-col::before { content: ""; position: absolute; inset: -12% -10%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--bg-rgb),.9) 55%, rgba(var(--bg-rgb),0)); }
 .intro .iv-center p:last-child, .intro .iv-col p:last-child { margin-bottom: 0; }

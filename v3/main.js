@@ -533,9 +533,9 @@ const IV_CMP = IV_Q.has('iv');
 const IV = IV_CMP ? Math.min(IV_LIST.length, Math.max(0, +IV_Q.get('iv') || 0)) : 10;
 {
   const sec = $('#intro'), box = sec && $('.intro__inner', sec);
-  const P = box ? $$('p', box).map((p) => p.textContent.trim()) : [];
+  const P = box ? $$('p', box).map((p) => p.innerHTML.trim()) : [];
   if (box && IV) {
-    const [p1, p2, p3] = P;
+    const [p1, p2, p3, p4, p5] = P;
     const W = (id) => WINNERS.find((w) => w.id === id);
     const withPh = WINNERS.filter((w) => w.photo);
     const face = (w, cls = '') => `<button type="button" class="iv-face ${cls}" data-open="${w.id}" aria-label="${w.name}">${w.photo ? `<img src="../${w.photo}" alt="" loading="lazy" />` : SIL()}</button>`;
@@ -557,24 +557,24 @@ const IV = IV_CMP ? Math.min(IV_LIST.length, Math.max(0, +IV_Q.get('iv') || 0)) 
     }
     if (IV === 4) {
       const pill = (id, txt) => { const w = W(id); return `<button type="button" class="iv-pill" data-open="${id}">${w.photo ? `<img src="../${w.photo}" alt="" />` : SIL()}<span>${txt}</span></button>`; };
-      const q2 = p2.replace('прогрессивный музей', `прогрессивный музей ${pill(24, 'Анастасия Быкова')}`)
+      const q2 = p4.replace('прогрессивный музей', `прогрессивный музей ${pill(24, 'Анастасия Быкова')}`)
         .replace('вывести театр из кризиса', `вывести театр из кризиса ${pill(20, 'Андрей Соколов')}`)
         .replace('художественный материал', `художественный материал ${pill(2, 'Вера Линник')}`);
       const q1 = p1.replace('съемочных площадок', `съемочных площадок ${pill(1, 'Глеб Калюжный')}`);
-      h = `<div class="iv-center"><p>${q1}</p><p>${q2}</p><p>${p3}</p></div>`;
+      h = `<div class="iv-center"><p>${q1}</p><p>${q2}</p><p>${p5}</p></div>`;
     }
     if (IV === 5) {
       const lead = 'Из историй наших героев вы узнаете, как';
-      h = `<div class="iv-col"><p>${p1}</p><p>${p3}</p></div><div class="iv-stories"><p class="iv-kick">${lead}</p>${STORIES.map(([id, t], i) => { const w = W(id); return `<button type="button" class="iv-story" data-open="${id}"><span class="iv-story__art">${BURST(900 + i)}${w.photo ? `<img src="../${w.photo}" alt="" />` : SIL()}</span><span class="iv-story__txt"><b>${t}${i < 2 ? (i === 1 ? ' и' : ',') : '.'}</b><i>${w.name} →</i></span></button>`; }).join('')}</div>`;
+      h = `<div class="iv-col"><p>${p1}</p><p>${p5}</p></div><div class="iv-stories"><p class="iv-kick">${lead}</p>${STORIES.map(([id, t], i) => { const w = W(id); return `<button type="button" class="iv-story" data-open="${id}"><span class="iv-story__art">${BURST(900 + i)}${w.photo ? `<img src="../${w.photo}" alt="" />` : SIL()}</span><span class="iv-story__txt"><b>${t}${i < 2 ? (i === 1 ? ' и' : ',') : '.'}</b><i>${w.name} →</i></span></button>`; }).join('')}</div>`;
     }
     if (IV === 6) h = `<div class="iv-star" aria-hidden="true">${BURST(4242)}</div><div class="iv-center">${T(P)}</div>`;
     if (IV === 7) h = `<div class="iv-mosaic" aria-hidden="true">${WINNERS.map((w) => `<span>${w.photo ? `<img src="../${w.photo}" alt="" loading="lazy" />` : SIL()}</span>`).join('')}</div><div class="iv-center iv-card">${T(P)}</div>`;
-    if (IV === 8) h = `<div class="iv-center"><p class="reveal-words">${p1}</p><p class="reveal-words">${p2}</p><p class="reveal-words">${p3}</p></div>`;
+    if (IV === 8) h = `<div class="iv-center">${P.map((t) => `<p class="reveal-words">${t}</p>`).join('')}</div>`;
     if (IV === 9) {
       const ids = [3, 14, 35, 1, 22];
-      h = `<div class="iv-stickwrap"><div class="iv-collage">${BURST(778)}${ids.map((id, i) => face(W(id), `c${i}`)).join('')}</div></div><div class="iv-col">${[p1, p2, p3].map((t) => `<p class="reveal-words">${t}</p>`).join('')}</div>`;
+      h = `<div class="iv-stickwrap"><div class="iv-collage">${BURST(778)}${ids.map((id, i) => face(W(id), `c${i}`)).join('')}</div></div><div class="iv-col">${P.map((t) => `<p class="reveal-words">${t}</p>`).join('')}</div>`;
     }
-    if (IV === 10) h = `<div class="iv-center">${[p1, p2, p3].map((t) => `<p class="reveal-words">${t}</p>`).join('')}</div>`; // набор: серый → белый, прочитанное остаётся белым
+    if (IV === 10) h = `<div class="iv-center">${P.map((t) => `<p class="reveal-words">${t}</p>`).join('')}</div>`; // набор: серый → белый, прочитанное остаётся белым
     if (IV === 11) {
       // карточки лежат стопкой за текстом и разлетаются: dx/dy — куда улетает на десктопе, mx/my — на телефоне
       const D = [[-520, -170, -14, -40, -175, -10], [-560, 90, 8, 40, -190, 9], [-380, 230, -6, -120, 240, -7], [520, -160, 12, 120, -170, 8], [560, 110, -9, -30, 250, -12], [390, 250, 7, 40, 230, 6]];
@@ -615,7 +615,20 @@ const IV = IV_CMP ? Math.min(IV_LIST.length, Math.max(0, +IV_Q.get('iv') || 0)) 
 
 // ---------- текст по словам ----------
 const words = $$('.reveal-words');
-words.forEach((p) => { p.innerHTML = p.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' '); });
+// нарезка по текстовым узлам: полужирные акценты <strong> остаются целыми и всегда белыми
+words.forEach((p) => {
+  const wrap = (node) => {
+    if (node.nodeType !== 3) return;
+    const frag = document.createDocumentFragment();
+    node.textContent.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.append(document.createTextNode(part)); return; }
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.append(s);
+    });
+    node.replaceWith(frag);
+  };
+  [...p.childNodes].forEach(wrap);
+});
 
 // ---------- рельеф + скролл ----------
 let wave;
