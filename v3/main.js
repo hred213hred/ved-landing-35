@@ -225,7 +225,7 @@ function smoothTo(y) {
 function scrollToWinners() {
   // к первому заголовку рубрики, под закреплённую панель фильтров (у секции сверху большой отступ — к ней не скроллим)
   const first = $('#winners .rubric') || $('#winners');
-  const y = first.getBoundingClientRect().top + scrollY - bar.getBoundingClientRect().height - 16;
+  const y = first.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(bar).top) || 0) - bar.getBoundingClientRect().height - 16;
   smoothTo(y);
 }
 // hero: «Смотреть героев»
