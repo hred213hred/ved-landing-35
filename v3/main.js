@@ -178,8 +178,7 @@ const secTarget = (x) => (LAYOUT === 'label' ? x.ws.map((w) => $(`#w${w.id}`)).f
 function scrollToRubric(n, smooth = true) {
   const x = secOf(n); const h = x && secTarget(x); if (!h || h.hidden) return;
   const top = h.getBoundingClientRect().top + scrollY;
-  // вниз — шапка прячется, панель встаёт к самому верху; вверх — шапка видна (64px)
-  const y = top - bar.getBoundingClientRect().height - 8 - (top - 140 < scrollY ? topH() : 0);
+  const y = top - bar.getBoundingClientRect().height - 8;
   spyLock = n; clearTimeout(spyT); spyT = setTimeout(() => { spyLock = null; updateSpy(); }, 1100);
   setSpy(n);
   if (smooth) smoothTo(y); else scrollTo({ top: y, behavior: 'auto' });
@@ -238,29 +237,13 @@ document.addEventListener('click', (e) => {
 // ---------- закреплённая панель фильтров ----------
 const bar = $('#bar');
 const chipsBox = $('.bar__chips');
-const sentinel = document.createElement('div');
-bar.before(sentinel);
-const topH = () => ($('.top')?.offsetHeight || 64); // реальная высота шапки (у вариантов она разная)
-// панель фильтров едет вместе с шапкой: прилипает к верху экрана (sticky top: 0), а под шапку её сдвигает transform.
-// Раньше менялся top с анимацией — пересчёт вёрстки и размытия на каждом кадре, на телефоне панель дёргалась.
-// Сдвиг считается от состояния шапки (видна — её высота, спрятана — 0); пока шапка выезжает/уезжает,
-// панель едет той же CSS-анимацией (класс glide), поэтому они движутся как одно целое, без отставания
-const topEl = $('.top');
 const updateStuck = () => {
-  const s = sentinel.getBoundingClientRect().top;
-  const hb = topEl && !topEl.classList.contains('is-hidden') ? topH() : 0;
-  bar.style.setProperty('--bar-y', `${Math.max(s, hb) - Math.max(s, 0)}px`);
-  bar.classList.toggle('is-stuck', s < hb + 8);
+  // При переходе к первой рубрике над панелью остаётся зазор 8px и округление скролла.
+  bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top < 9);
 };
-if (topEl) {
-  let wasHidden = topEl.classList.contains('is-hidden'), glideT = 0;
-  new MutationObserver(() => {
-    const h = topEl.classList.contains('is-hidden'); if (h === wasHidden) return; wasHidden = h;
-    bar.classList.add('glide'); updateStuck();
-    clearTimeout(glideT); glideT = setTimeout(() => bar.classList.remove('glide'), 470);
-  }).observe(topEl, { attributes: true, attributeFilter: ['class'] });
-}
-new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px')).observe(bar);
+new ResizeObserver(() => {
+  requestAnimationFrame(() => bar.style.setProperty('--bar-h', bar.offsetHeight + 'px'));
+}).observe(bar);
 function updateArrows() {
   const max = filters.scrollWidth - filters.clientWidth;
   chipsBox.classList.toggle('can-l', filters.scrollLeft > 4);
@@ -351,7 +334,7 @@ function unlockPage() {
   const y = lockY; lockY = null;
   document.documentElement.classList.remove('is-locked');
   if (Math.abs(scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' }); // на всякий случай, если браузер всё же сдвинул
-  lastY = navY = scrollY;
+  lastY = scrollY;
   if (window.__lenis) { window.__lenis.scrollTo(scrollY, { immediate: true, force: true }); window.__lenis.start(); }
 }
 function openStory(id, { fromPop = false, dir = 0 } = {}) {
@@ -730,9 +713,6 @@ if (HCMP) {
   });
 }
 setHeader(HV);
-// высота шапки → CSS: панель фильтров прилипает ровно под неё
-const syncTopH = () => document.documentElement.style.setProperty('--top-h', `${topBar.offsetHeight}px`);
-new ResizeObserver(syncTopH).observe(topBar); syncTopH();
 
 // ---------- плавный скролл ----------
 if (!reduce()) import('../vendor/lenis.mjs') /* lenis@1.1.20, лежит у нас */.then(({ default: Lenis }) => {
@@ -742,7 +722,7 @@ if (!reduce()) import('../vendor/lenis.mjs') /* lenis@1.1.20, лежит у на
   requestAnimationFrame(raf);
   drawer.addEventListener('close', () => lenis.start());
 }).catch(() => {});
-let lastY = scrollY, navY = scrollY, ticking = false;
+let lastY = scrollY, ticking = false;
 function onScroll() {
   ticking = false;
   // пока карточка открыта на телефоне, страница заморожена и scrollY = 0: шапку и фон не трогаем,
@@ -767,11 +747,6 @@ function onScroll() {
   // шапка: «прокручено» и прогресс чтения
   topBar.classList.toggle('is-scrolled', y > 8);
   topBar.style.setProperty('--p', clamp(y / Math.max(1, document.documentElement.scrollHeight - vh)));
-  const dy = y - navY;
-  // прятать — сразу при скролле вниз; показывать — только после заметного движения вверх (40px), без дёрганья
-  if (dy > 6) { topBar.classList.toggle('is-hidden', y > 60); navY = y; }
-  else if (dy < -40 || y <= 60) { topBar.classList.remove('is-hidden'); navY = y; }
-  const wr = $('#winners').getBoundingClientRect();
   updateStuck(); updateSpy();
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });

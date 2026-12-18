@@ -21,10 +21,8 @@ html::-webkit-scrollbar-thumb:hover { background: #4a4a55; }
   height: 60px;
   display: grid; place-items: center;
   pointer-events: none;
-  transition: transform .45s var(--ease);
 }
 .v3 .top .logo { pointer-events: auto; }
-.v3 .top.is-hidden { transform: translateY(-100%); }
 .top__right { justify-self: end; display: flex; gap: 6px; align-items: center; }
 .top__link {
   font-size: 14px; font-weight: 700; text-decoration: none; padding: 8px 14px; border-radius: 99px; color: #d8d8de;
@@ -102,13 +100,11 @@ body.v3 { overscroll-behavior-y: none; } /* без «резиновой» отт
 .v3 .outro { position: relative; }
 .winners__head { margin-bottom: 22px; }
 .winners__title { font-size: clamp(44px, 6vw, 96px); line-height: .9; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; margin: 0; }
-.bar { position: sticky; top: 60px; z-index: 11; display: flex; align-items: center; gap: 10px; padding: 10px 0;
-  transition: top .45s var(--ease); }
+.bar { position: sticky; top: 0; z-index: 11; display: flex; align-items: center; gap: 10px; padding: 10px 0; }
 .bar::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0;
   background: rgba(var(--bg-rgb),.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .3s; }
 .bar.is-stuck::before { opacity: 1; }
-.v3 .top.is-hidden ~ main .bar { top: 0; }
 .bar__chips { position: relative; flex: 1; min-width: 0; }
 .bar__chips::before, .bar__chips::after { content: ''; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .bar__chips::before { left: 0; background: linear-gradient(90deg, rgb(var(--bg-rgb)) 30%, transparent); }
@@ -761,17 +757,8 @@ html.lenis, html.lenis body { height: auto; }
 /* v3: частицы под текстом — прочитанным словам мягкая тень для читаемости */
 body:not([data-bg="silk"]) .v3 .outro .reveal-words .w.on, body.v3:not([data-bg="silk"]) .outro .reveal-words .w.on { text-shadow: 0 2px 18px rgba(var(--bg-rgb),.85); }
 
-/* =================== шапка + прилипшие фильтры = одно целое =================== */
-/* панель встаёт ровно под реальную высоту шапки (у вариантов 56–122px) */
-.v3 main .bar { top: var(--top-h, 60px); }
-@media (max-width: 767px) { .v3 .top { height: 54px; } .v3 main .bar { top: 54px; } }
-.v3 .top.is-hidden ~ main .bar { top: 0; }
-/* подложка прилипшей панели уходит под шапку до верха экрана: плавающие шапки (пилюля, карточка, островки, скругление)
-   лежат на одной плашке с фильтрами, без «дыр», через которые просвечивает контент */
-.v3 .top:not(.is-hidden) ~ main .bar.is-stuck::before { top: calc(-1 * var(--top-h, 64px)); }
-.v3 .bar::before { transition: opacity .3s, top .45s var(--ease); }
-/* у сплошных шапок нижняя граница двоится с границей панели — когда панель прилипла, убираем её */
-html:has(.bar.is-stuck) .v3 .top[data-hv="7"], html:has(.bar.is-stuck) .v3 .top[data-hv="19"] .top__row { border-bottom-color: transparent; box-shadow: none; }
+@media (max-width: 767px) { .v3 .top { height: 54px; } }
+.v3 .bar::before { transition: opacity .15s; }
 /* фиолетовая шапка: панель продолжает её цвет */
 html[data-hv="9"] .bar.is-stuck::before { background: rgba(106,61,240,.96); border-bottom-color: rgba(255,255,255,.18); }
 html[data-hv="9"] .bar.is-stuck .filters button { border-color: rgba(255,255,255,.35); color: #fff; }
@@ -966,8 +953,8 @@ html[data-hv="3"] .filters button.is-on { color: #000; }
 @media (max-width: 767px) { .v3 .top[data-hv="3"]::before { width: auto; } }
 /* «Пилюля»: фильтры не висят над рубрикой — появляются, только когда прилипли к верху.
    Место в потоке не занимают (отрицательный margin), чтобы не оставалась пустая полоса. */
-html[data-hv="3"] .v3 main .bar { margin-bottom: calc(-1 * var(--bar-h, 62px)); transition: opacity .35s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
-html[data-hv="3"] .v3 main .bar:not(.is-stuck) { opacity: 0; transform: translateY(-10px); pointer-events: none; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+html[data-hv="3"] .v3 main .bar { margin-top: calc(-1 * var(--bar-h, 62px)); transition: opacity .35s ease; }
+html[data-hv="3"] .v3 main .bar:not(.is-stuck) { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
 /* Межстрочные: запас под Й/Ё в капсе заголовка, двухстрочные имена, мобильный аутро */
 .v3 .hero__title { line-height: .94; }
 .v3 .tile__name { line-height: 1.2; }
@@ -988,12 +975,7 @@ html[data-hv="3"] .v3 main .bar:not(.is-stuck) { opacity: 0; transform: translat
 /* Сетка героев: меньше в ряд, карточки крупнее — 4 на десктопе, 5 максимум на широких */
 @media (min-width: 1024px) { .v3 .grid { grid-template-columns: repeat(4, 1fr); gap: 56px 28px; } }
 @media (min-width: 1800px) { .v3 .grid { grid-template-columns: repeat(5, 1fr); } }
-/* Шапка и прилипшие фильтры двигаются вместе и одной кривой: шапка выезжает, фильтры плавно сдвигаются под неё */
-.v3 .top { transition: transform .45s cubic-bezier(.22,.8,.24,1), background .3s ease; }
-html[data-hv="3"] .v3 main .bar.is-stuck { transition: top .45s cubic-bezier(.22,.8,.24,1), opacity .35s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
-.v3 .top[data-hv="3"]::before { transition: opacity .45s ease; }
-@media (prefers-reduced-motion: reduce) { .v3 .top, html[data-hv="3"] .v3 main .bar.is-stuck { transition: none; } }
-.v3 main .bar.is-stuck::before { transition: top .45s cubic-bezier(.22,.8,.24,1), opacity .3s ease; }
+@media (prefers-reduced-motion: reduce) { html[data-hv="3"] .v3 main .bar.is-stuck { transition: none; } }
 /* Переключатель версий в футере */
 .v3 .foot__v { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
 .v3 .foot__v a { padding: 8px 14px; border-radius: 99px; font: 700 13px/1 "Exo 2", sans-serif; color: #c9c7d2; text-decoration: none; transition: background .2s, color .2s; }
@@ -1176,12 +1158,6 @@ html.is-locked, html.is-locked body { overflow: hidden; overscroll-behavior: non
   .drawer::backdrop { background: var(--bg-deep, #0b0b0d); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .drawer { height: auto; top: 0; bottom: 0; }
 }
-
-/* панель фильтров: всегда прилипает к самому верху, под шапку её сдвигает transform из main.js (--bar-y).
-   Подложка заранее уходит вверх на высоту шапки — ничего не пересчитывается при появлении шапки */
-.v3 main .bar, .v3 .top.is-hidden ~ main .bar { top: 0; transition: none; transform: translate3d(0, var(--bar-y, 0px), 0); }
-.v3 .bar::before, .v3 .top:not(.is-hidden) ~ main .bar.is-stuck::before { top: calc(-1 * var(--top-h, 64px)); transition: opacity .15s; }
-.v3 main .bar.glide { transition: transform .45s var(--ease) !important; }
 
 /* мобайл: финальный текст — крупнее (между 23px «мелко» и 32px «2–3 слова в строке»), отступ от сетки героев ~110px вместо ~240px */
 @media (max-width: 767px) {
