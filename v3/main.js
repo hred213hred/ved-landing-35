@@ -220,13 +220,11 @@ document.addEventListener('click', (e) => {
 // плавный скролл: Lenis, если загрузился; иначе — нативный smooth
 function smoothTo(y) {
   if (window.__lenis && !reduce()) window.__lenis.scrollTo(y, { duration: 1.2 });
-  else scrollTo({ top: y, behavior: reduce() ? 'auto' : 'smooth' });
+  else scrollTo({ top: y, behavior: reduce() ? 'instant' : 'smooth' });
 }
 function scrollToWinners() {
-  // к первому заголовку рубрики, под закреплённую панель фильтров (у секции сверху большой отступ — к ней не скроллим)
-  const first = $('#winners .rubric') || $('#winners');
-  const y = first.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(bar).top) || 0) - bar.getBoundingClientRect().height - 16;
-  smoothTo(y);
+  // Доводим панель до верхнего края, чтобы фильтры сразу стали видны.
+  smoothTo(bar.getBoundingClientRect().top + scrollY);
 }
 // hero: «Смотреть героев»
 document.addEventListener('click', (e) => {
