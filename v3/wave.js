@@ -16,7 +16,16 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 
-const BG = new THREE.Color('#0d0d0f');
+// вариант стилистики (?st=N, см. themes.css): фон сцены — из --bg страницы, своя палитра частиц
+let ST = +document.documentElement.dataset.st || 0;
+const BG = new THREE.Color(ST ? (getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0d0d0f') : '#0d0d0f');
+const ST_PAL = {
+  1: [[0.16, 0.16, 0.18], [0.42, 0.42, 0.45], [0.78, 0.77, 0.72], [1.0, 0.96, 0.78]],
+  2: [[0.05, 0.10, 0.26], [0.14, 0.32, 0.88], [0.48, 0.67, 1.0], [0.86, 0.92, 1.0]],
+  7: [[0.10, 0.14, 0.25], [0.20, 0.38, 0.62], [0.57, 0.72, 0.87], [1.0, 0.80, 0.55]],
+  6: [[0.85, 0.85, 0.88], [0.55, 0.55, 0.62], [0.30, 0.30, 0.38], [0.10, 0.10, 0.14]],
+};
+let LIGHT = ST === 6; // на белом сложение цветов не видно — обычное наложение и тёмные частицы
 
 // v3: 15 вариантов поведения частиц (?pv=N, переключатель внизу слева). Общая логика у всех:
 // рельеф = «культурный ландшафт», на нём 35 огней = 35 героев; текст всегда стоит на тёмном —
@@ -422,7 +431,7 @@ export function createWave({ canvas, reduce = false }) {
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
   });
   const points = new THREE.Points(geo, mat);
   points.frustumCulled = false;
@@ -437,7 +446,7 @@ export function createWave({ canvas, reduce = false }) {
   hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
   hGeo.setAttribute('aRand', new THREE.BufferAttribute(hRand, 1));
   const hMat = new THREE.ShaderMaterial({ uniforms: { ...uniforms, uHeroK: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    transparent: true, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending });
   const heroes = new THREE.Points(hGeo, hMat);
   heroes.frustumCulled = false;
   scene.add(heroes);
@@ -469,7 +478,7 @@ export function createWave({ canvas, reduce = false }) {
     uForm: { value: 0 }, uPos: { value: new THREE.Vector3(7.5, 0, -3.5) }, uMouse3: { value: new THREE.Vector3(999, 999, 999) },
   };
   const dMat = new THREE.ShaderMaterial({
-    uniforms: dUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: dUniforms, transparent: true, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       uniform float uTime, uForm, uPR, uHoleK, uHoleR;
       uniform vec3 uPos, uMouse3;
@@ -724,7 +733,7 @@ export function createWave({ canvas, reduce = false }) {
 
   function setVariant(n) {
     V = VARIANTS[n] || VARIANTS[0];
-    const pal = PAL[V.pal || 'violet'];
+    const pal = (ST_PAL[ST] && (V.pal || 'violet') === 'violet') ? ST_PAL[ST] : PAL[V.pal || 'violet'];
     pal.forEach((c, i) => palT[i].setRGB(...c));
     uniforms.uMode.value = V.mode || 0;
     uniforms.uDensity.value = (V.density ?? 1) * Q.densK;
@@ -735,7 +744,7 @@ export function createWave({ canvas, reduce = false }) {
     uniforms.uSize.value = 2.1 * (V.size || 1);
     uniforms.uHeroA.value = V.heroes ?? 0.9;
     heroes.visible = uniforms.uHeroA.value > 0;
-    uniforms.uLineCol.value.setRGB(...(V.lineCol || [0.95, 0.9, 0.0]));
+    uniforms.uLineCol.value.setRGB(...(ST === 7 ? [1.0, 0.74, 0.43] : (V.lineCol || [0.95, 0.9, 0.0]))); // Таврида — персиковые линии
     uniforms.uIslK.value = V.isl || 0;
     uniforms.uGather.value = V.gather || 0;
     uniforms.uPulseK.value = V.pulse ?? 1;
@@ -756,6 +765,14 @@ export function createWave({ canvas, reduce = false }) {
       hole.k = k;
     },
     setVariant,
+    // смена палитры на лету (конфигуратор оформления): фон сцены из --bg, палитра частиц, наложение
+    setTheme(n) {
+      ST = +n || 0; LIGHT = ST === 6;
+      BG.set(ST ? (getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0d0d0f') : '#0d0d0f');
+      renderer.setClearColor(BG, 1);
+      [mat, hMat, dMat].forEach((m) => { m.blending = LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; });
+      setVariant(Math.max(0, VARIANTS.indexOf(V)));
+    },
     setTint(name) {
       const c = new THREE.Color(TINTS[name] || TINTS.default);
       if (name && !c.equals(tintT)) uniforms.uPulseT.value = clock.elapsedTime; // кольцо цвета рубрики

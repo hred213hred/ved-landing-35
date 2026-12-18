@@ -776,3 +776,45 @@ if (m && WINNERS.some((w) => w.id === +m[1])) {
     set(); new ResizeObserver(set).observe(m);
   }
 }
+
+// ---------- конфигуратор оформления (?cfg, ?st=N палитра, ?sh= фигура; стили — themes.css) ----------
+// только цвета и фигура за героем; вёрстка и логика не меняются. Выбор сразу пишется в адрес — ссылкой можно поделиться.
+{
+  const PALS = [ // [номер палитры в themes.css (data-st), название, фон, акцент]
+    [0, 'Как сейчас', '#0d0d0f', '#6a3df0'],
+    [1, 'Графит', '#232529', '#f2e600'],
+    [2, 'Синий', '#0e1a33', '#3a66f0'],
+    [7, 'Таврида', '#1f243b', '#91b7de'],
+    [6, 'Светлая', '#f5f5f2', '#f2e600'],
+  ];
+  const SHAPES = [['star', 'Звезда'], ['circle', 'Круг'], ['arch', 'Арка'], ['none', 'Без фигуры']];
+  const sp = new URL(location.href).searchParams;
+  if (sp.has('cfg') || sp.has('st') || sp.has('sh')) {
+    const de = document.documentElement;
+    const cur = () => ({ st: +de.dataset.st || 0, sh: de.dataset.sh || 'star' });
+    const box = document.createElement('div'); box.className = 'cfg';
+    box.innerHTML = `<div class="cfg__panel" hidden>
+        <h3>Палитра</h3><div class="cfg__row cfg__pal">${PALS.map(([i, n, bg, a]) => `<button type="button" class="cfg__sw" data-st="${i}"><span style="background:${bg};--a:${a}"></span><em>${n}</em></button>`).join('')}</div>
+        <h3>Фигура за героем</h3><div class="cfg__row">${SHAPES.map(([k, n]) => `<button type="button" class="cfg__sh" data-sh="${k}">${n}</button>`).join('')}</div>
+        <p class="cfg__note">Меняются только цвета и фигура. Откройте любого героя, чтобы посмотреть карточку.</p>
+      </div><button type="button" class="cfg__btn" aria-expanded="false"><i></i>Оформление</button>`;
+    document.body.append(box);
+    const panel = box.querySelector('.cfg__panel'), btn = box.querySelector('.cfg__btn');
+    const sync = () => {
+      const c = cur();
+      box.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.st === c.st)));
+      box.querySelectorAll('[data-sh]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sh === c.sh)));
+      const u = new URL(location.href); u.searchParams.set('cfg', '1');
+      c.st ? u.searchParams.set('st', c.st) : u.searchParams.delete('st');
+      c.sh !== 'star' ? u.searchParams.set('sh', c.sh) : u.searchParams.delete('sh');
+      history.replaceState(history.state, '', u);
+    };
+    btn.addEventListener('click', () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); });
+    box.addEventListener('click', (e) => {
+      const s = e.target.closest('.cfg__sw'), h = e.target.closest('.cfg__sh');
+      if (s) { const n = +s.dataset.st; n ? (de.dataset.st = n) : delete de.dataset.st; wave.setTheme?.(n); sync(); }
+      if (h) { h.dataset.sh === 'star' ? delete de.dataset.sh : (de.dataset.sh = h.dataset.sh); sync(); }
+    });
+    sync();
+  }
+}

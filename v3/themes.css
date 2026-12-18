@@ -1,0 +1,102 @@
+/* Варианты цвета для заказчика (2026-12-18): «не чёрный фон и не фиолетовые звёзды».
+   Только цвета — вёрстка, фигуры и логика те же. Включаются ?st=N (0 — как сейчас),
+   переключатель внизу слева. Переменные: фон (--bg…), акцент подписей (--purple),
+   цвет звезды и теней (--purple-2), фон фото в карточке героя (--purple-deep), растр на звезде (--dots). */
+
+html[data-st]:not([data-st="0"]) .burst pattern circle { fill: var(--dots); opacity: .6; }
+html[data-st]:not([data-st="0"]) .tile:hover .tile__art { box-shadow: 0 24px 50px -20px var(--glow); }
+
+/* 1. Графит */
+html[data-st="1"], html[data-st="1"] body {
+  --bg: #232529; --bg-rgb: 35,37,41; --bg-deep: #1e2023; --bg-deep-rgb: 30,32,35; --bg-2: #2b2e33;
+  --panel: #2b2e33; --tile: #2b2e33; --line: rgba(255,255,255,.1);
+  --purple: #f2e600; --purple-2: #484c55; --purple-deep: #2f3238; --dots: #f2e600; --glow: rgba(242,230,0,.45);
+  --num-a: #d8d8dc; --num-b: rgba(242,230,0,.3); --num-s: rgba(242,230,0,.5);
+}
+
+/* 2. Синий */
+html[data-st="2"], html[data-st="2"] body {
+  --bg: #0e1a33; --bg-rgb: 14,26,51; --bg-deep: #0b1529; --bg-deep-rgb: 11,21,41; --bg-2: #13234a;
+  --panel: #13234a; --tile: #13234a; --line: rgba(160,190,255,.12);
+  --purple: #8fb4ff; --purple-2: #3a66f0; --purple-deep: #1a3270; --dots: #bcd2ff; --glow: rgba(58,102,240,.9);
+  --num-a: #8fb4ff; --num-b: rgba(58,102,240,.25); --num-s: rgba(143,180,255,.55);
+}
+
+/* 7. Таврида — палитра арт-кластера tavrida.art: глубокий синий, голубой акцент, персиковый и коралловый */
+html[data-st="7"], html[data-st="7"] body {
+  --bg: #1f243b; --bg-rgb: 31,36,59; --bg-deep: #1a1f33; --bg-deep-rgb: 26,31,51; --bg-2: #262c47;
+  --panel: #262c47; --tile: #262c47; --line: rgba(145,183,222,.16);
+  --purple: #91b7de; --purple-2: #91b7de; --purple-deep: #1d446c; --dots: #eff5fa; --glow: rgba(145,183,222,.6);
+  --yellow: #ffbc6d;
+  --num-a: #91b7de; --num-b: rgba(255,116,105,.3); --num-s: rgba(145,183,222,.55);
+}
+
+/* крупные цифры глав */
+html[data-st]:not([data-st="0"]) .chapter__num { -webkit-text-stroke-color: var(--num-s);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.95) 0%, var(--num-a) 45%, var(--num-b) 100%); }
+
+/* переключатель вариантов */
+.st-switch { left: 16px; right: auto; }
+@media (max-width: 767px) { .st-switch { left: 10px; right: auto; } }
+
+/* 6. Светлая · жёлтые звёзды (белый сайт). Автоматическая часть — theme-light.css (tools/themes/gen_light.py) */
+html[data-st="6"], html[data-st="6"] body {
+  color-scheme: light;
+  --bg: #f5f5f2; --bg-rgb: 245,245,242; --bg-deep: #ffffff; --bg-deep-rgb: 255,255,255; --bg-2: #ebebe6;
+  --panel: #e9e9e4; --tile: #e9e9e4; --line: rgba(22,22,28,.1); --text: #16161c; --muted: #5c5c68; --dim: #8a8a94;
+  --purple: #3a2bbf; --purple-2: #f2e600; --purple-deep: #ecebe4; --dots: #b3a800; --glow: rgba(22,22,28,.25);
+  --num-a: #3a3a44; --num-b: rgba(22,22,28,.12); --num-s: rgba(22,22,28,.35);
+}
+html[data-st="6"] .chapter__num { background-image: linear-gradient(180deg, #16161c 0%, var(--num-a) 45%, var(--num-b) 100%); }
+html[data-st="6"] .scene { opacity: .9; }
+html[data-st="6"] .logo img, html[data-st="6"] .top__logo img { filter: invert(1) hue-rotate(180deg); }
+html[data-st="6"] .drawer__nav, html[data-st="6"] .drawer__share, html[data-st="6"] .card-switch { color: #16161c !important; background: rgba(255,255,255,.85) !important; border-color: rgba(22,22,28,.12) !important; }
+
+/* ---------- Фигура за героем (?sh=…): star — как сейчас, circle, arch, none.
+   Цвет берётся из палитры: --purple-2 (заливка) и --dots (растр). ---------- */
+html[data-sh]:not([data-sh="star"]) .burst > * { display: none; }
+html[data-sh]:not([data-sh="star"]) .burst { animation: none !important; transform: none !important; }
+html[data-sh]:not([data-sh="star"]) .tile:hover .burst { transform: scale(1.04) !important; }
+html[data-sh="circle"] .burst, html[data-sh="arch"] .burst {
+  background: radial-gradient(circle, color-mix(in srgb, var(--dots, #b49bff) 60%, transparent) .9px, transparent 1.3px) 0 0 / 6px 6px, var(--purple-2); }
+html[data-sh="circle"] .burst { border-radius: 50%; }
+html[data-sh="circle"] .story__art .burst { width: 86cqmin !important; top: 47% !important; }
+html[data-sh="arch"] .burst { border-radius: 999px 999px 0 0; }
+html[data-sh="arch"] .tile .burst { left: 15%; width: 70%; top: 10%; height: 90%; }
+html[data-sh="arch"] .story__art .burst { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; width: 68cqmin !important; height: 90% !important; }
+html[data-sh="none"] .burst, html[data-sh="none"] .rays { display: none !important; }
+
+/* ---------- Панель «Оформление» ---------- */
+.cfg { position: fixed; left: 16px; bottom: 16px; z-index: 70; font-family: "Exo 2", system-ui, sans-serif; color: #fff; }
+.cfg__btn { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 99px;
+  background: rgba(18,18,24,.88); color: #fff; font: 700 14px/1 "Exo 2", system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.cfg__btn i { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(#f2e600 0 25%, #3a66f0 0 50%, #ff6a4d 0 75%, #8b6ce4 0); }
+.cfg__panel { position: absolute; left: 0; bottom: 54px; width: min(380px, calc(100vw - 20px)); padding: 14px; border-radius: 18px;
+  background: rgba(18,18,24,.94); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.cfg__panel[hidden] { display: none; }
+.cfg h3 { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #a9a9b4; }
+.cfg h3 + .cfg__row { margin-bottom: 16px; }
+.cfg__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cfg__pal { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.cfg__sw { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 6px 6px 4px; border: 0; border-radius: 12px; background: none; color: #d6d6de; font-family: inherit; cursor: pointer; text-align: left; }
+.cfg__sw:hover { background: rgba(255,255,255,.06); }
+.cfg__sw em { font: 600 13px/1.2 "Exo 2", system-ui, sans-serif; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfg__sw span { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); overflow: hidden; }
+.cfg__sw span::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--a); }
+.cfg__sw[aria-pressed="true"] { background: rgba(255,255,255,.1); color: #fff; }
+.cfg__sw[aria-pressed="true"] span { box-shadow: 0 0 0 2px #f2e600; }
+.cfg__sh { height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.16); background: none; color: #e4e4ea; font: 700 13px/1 "Exo 2", system-ui, sans-serif; cursor: pointer; }
+.cfg__sh[aria-pressed="true"] { background: #f2e600; border-color: #f2e600; color: #111; }
+.cfg__note { margin: 10px 0 0; font-size: 12px; line-height: 1.35; color: #a9a9b4; }
+body:has(dialog[open]) .cfg { display: none; }
+@media (max-width: 767px) { .cfg { left: 10px; bottom: 10px; } }
+
+/* светлая: наведения — вместо жёлтого текста на белом тёмно-фиолетовый, кнопки тёмные */
+html[data-st="6"] .tile:hover .tile__name, html[data-st="6"] .grid.is-list .tile:hover .tile__name,
+html[data-st="6"] .grid.is-list .tile:hover::after, html[data-st="6"] .ind-index button:hover,
+html[data-st="6"] .ind-index button:hover span { color: #3a2bbf; }
+html[data-st="6"] .hero__cta:hover { background: #16161c; color: #f2e600; }
+html[data-st="6"] .rail a:hover { background: #16161c; }
+html[data-st="6"] .tile:hover .tile__art { box-shadow: 0 24px 50px -24px rgba(22,22,28,.35); }
+/* кнопки с заливкой акцентом при наведении: на жёлтом и коралловом — тёмный текст */
+html[data-st="6"] .btn:hover, html[data-st="7"] .btn:hover { color: #16161c; }

@@ -9,9 +9,13 @@
   <link rel="stylesheet" href="../vendor/fonts/exo2.css" />
   <link rel="stylesheet" href="../styles.css" />
   <link rel="stylesheet" href="v3.css" />
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="theme-light.css" />
+  <!-- оформление: палитра ?st=N и фигура ?sh=… ставим до отрисовки, чтобы не мигал чёрный фон -->
+  <script>(function () { var q = new URLSearchParams(location.search), d = document.documentElement, n = +q.get('st') || 0, sh = q.get('sh'); if ([1, 2, 6, 7].indexOf(n) >= 0) d.dataset.st = n; if (/^(circle|arch|none)$/.test(sh || '')) d.dataset.sh = sh; })();</script>
   <!-- лоудер: стили прямо в документе, чтобы он появился сразу, до загрузки остальных файлов -->
   <style>
-    .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #0b0b0d; transition: opacity .45s ease, visibility .45s; }
+    .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg-deep, #0b0b0d); transition: opacity .45s ease, visibility .45s; }
     .loader__in { display: grid; justify-items: center; gap: 14px; }
     .loader__bar { width: 120px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
     .loader__bar i { display: block; width: 40%; height: 100%; border-radius: inherit; background: #f2e600; animation: ldr 1s ease-in-out infinite; }
