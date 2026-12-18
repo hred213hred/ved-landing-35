@@ -625,8 +625,10 @@ const IV = IV_CMP ? Math.min(IV_LIST.length, Math.max(0, +IV_Q.get('iv') || 0)) 
 
 // ---------- текст по словам ----------
 const words = $$('.reveal-words');
-// нарезка по текстовым узлам: полужирные акценты <strong> остаются целыми и всегда белыми
+// пословно при скролле; жирных акцентов нет — снимаем <strong>/<b>, чтобы все слова были одинаковые
 words.forEach((p) => {
+  p.querySelectorAll('strong, b').forEach((b) => b.replaceWith(...b.childNodes));
+  p.normalize();
   const wrap = (node) => {
     if (node.nodeType !== 3) return;
     const frag = document.createDocumentFragment();

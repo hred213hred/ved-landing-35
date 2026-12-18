@@ -246,3 +246,5 @@ body:not(.v4) .btn[data-share] { position: relative; overflow: visible; }
 .share-bubble.is-down::after, .share-bubble.is-down::before { top: auto; bottom: calc(100% - 1px); left: 18px; translate: -50% 0; rotate: none; border-top: 0; border-bottom: 10px solid #16161c; }
 .share-bubble.is-down::before { left: 22px; border-bottom-color: var(--yellow); }
 .share-bubble.is-down.is-fail::before { border-bottom-color: #ff6a4d; }
+/* текстовые блоки: проявление пословно при скролле, без жирного */
+.reveal-words strong, .reveal-words b { font-weight: inherit; }
