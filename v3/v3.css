@@ -1349,7 +1349,7 @@ html.is-locked, html.is-locked body { overflow: hidden; overscroll-behavior: non
   .intro .iv-stickwrap { position: sticky; top: 14vh; } }
 
 /* 10 набор + расступающиеся точки: крупный текст, слова серые → белые по скроллу */
-.v3 .intro[data-iv="10"] .iv-center p, .v3 .intro[data-iv="10"] .iv-center p:first-child { font-size: clamp(25px, 3.3vw, 46px); line-height: 1.28; font-weight: 700; letter-spacing: -.01em; color: #fff; margin-bottom: .9em; }
+.v3 .intro[data-iv="10"] .iv-center p, .v3 .intro[data-iv="10"] .iv-center p:first-child { font-size: clamp(25px, 3.3vw, 46px); line-height: 1.28; font-weight: 600; letter-spacing: -.01em; color: #fff; margin-bottom: .9em; }
 .v3 .intro[data-iv="10"] .iv-center { max-width: 1000px; }
 .v3 .intro[data-iv="10"] .iv-center::before { content: none; }
 
