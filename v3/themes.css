@@ -100,3 +100,7 @@ html[data-st="6"] .rail a:hover { background: #16161c; }
 html[data-st="6"] .tile:hover .tile__art { box-shadow: 0 24px 50px -24px rgba(22,22,28,.35); }
 /* кнопки с заливкой акцентом при наведении: на жёлтом и коралловом — тёмный текст */
 html[data-st="6"] .btn:hover, html[data-st="7"] .btn:hover { color: #16161c; }
+/* светлая: вступление редакции (вариант iv=10) — тёмный текст */
+html[data-st="6"] body.v3 .intro[data-iv="10"] .iv-center p, html[data-st="6"] body.v3 .intro[data-iv="10"] .iv-center p:first-child { color: #16161c; }
+/* светлая: у шапки нет плашки вокруг логотипа (как в тёмной) */
+html[data-st="6"] body.v3 .top[data-hv="3"] .top__row { background: none; border: 0; }

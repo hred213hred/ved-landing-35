@@ -93,7 +93,8 @@ html[data-st="6"] .drawer .story__role { color: #16161c; }
 html[data-st="6"] .drawer .story__lead { color: #33333d; }
 @media (max-width: 767px) { html[data-st="6"] .drawer::backdrop { background: var(--bg-deep, #ececf0); } }
 @media (min-width: 821px) { html[data-st="6"] .drawer[data-card="6"] .story__body { scrollbar-color: rgba(22,22,28,.16) transparent; } }
-html[data-st="6"] .v3 .intro p { color: #16161c; }
+html[data-st="6"] .v3 .intro__inner { color: #16161c; }
+html[data-st="6"] .v3 .intro strong { color: #16161c; }
 html[data-st="6"] .v3 .intro[data-iv] p { color: #16161c; }
 html[data-st="6"] .v3 .intro[data-iv="4"] p, html[data-st="6"] .v3 .intro[data-iv="4"] p:first-child { color: #16161c; }
 html[data-st="6"] .v3 .intro[data-iv="6"] p { color: #16161c; }
