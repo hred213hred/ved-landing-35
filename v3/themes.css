@@ -248,3 +248,7 @@ body:not(.v4) .btn[data-share] { position: relative; overflow: visible; }
 .share-bubble.is-down.is-fail::before { border-bottom-color: #ff6a4d; }
 /* текстовые блоки: проявление пословно при скролле, без жирного */
 .reveal-words strong, .reveal-words b { font-weight: inherit; }
+/* бабл в карточке героя: хвостик вне скругления угла, остриём в центр кнопки; у хвостика вверх своей тени нет */
+.share-bubble.is-down { left: calc(50% - 36px); transform-origin: 36px -30%; }
+.share-bubble.is-down::after { left: 36px; top: auto; bottom: calc(100% - 1px); }
+.share-bubble.is-down::before { display: none; }
