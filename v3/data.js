@@ -6,7 +6,7 @@
 const KINO = 'Кино', ANIM = 'Анимация', TEATR = 'Театр', MUZ = 'Музыка', LIT = 'Литература';
 const IZO = 'Изобразительное искусство', UPR = 'Управление в культуре';
 
-// [имя, местоимение ('он' | 'она' | 'они' | null), есть ли фото, сфера, кто он, версия фото (необязательно)]
+// [имя, местоимение ('он' | 'она' | 'они' | null), есть ли фото, сфера, кто он, префикс файла фото (необязательно)]
 const LIST = [
   ['Глеб Калюжный', 'он', true, KINO, 'Актер'],
   ['Вера Линник', 'она', true, IZO, 'Художница'],
@@ -30,7 +30,7 @@ const LIST = [
   ['Андрей Соколов', 'он', true, TEATR, 'Замхудрука театра «Шалом»'],
   ['Сергей Малкин', 'он', true, KINO, 'Режиссер и сценарист'],
   ['Яна Орехова', 'она', true, TEATR, 'Режиссер и драматург'],
-  ['Амилия Серебрякова', 'она', true, MUZ, 'Музыкант, певица и кинематографист', 'v2'],
+  ['Амилия Серебрякова', 'она', true, MUZ, 'Музыкант, певица и кинематографист', '39735445-'],
   ['Анастасия Быкова', 'она', true, UPR, 'Заведующая домом культуры в селе Смоляниново'],
   ['Андрей Шнайдер', 'он', true, UPR, 'Директор Красноярского камерного хора'],
   ['Ильяс Бектемиров', 'он', true, UPR, 'Руководитель военного оркестра'],
@@ -127,12 +127,12 @@ const did = (p) => (p === 'она' ? 'сделала' : p === 'они' ? 'сде
 const does = (p) => (p === 'они' ? 'занимаются' : 'занимается');
 const subj = (p) => (p === 'она' ? 'героиня' : p === 'они' ? 'герои' : 'герой');
 
-export const WINNERS = LIST.map(([name, pronoun, hasPhoto, industry, role, photoVersion], i) => {
+export const WINNERS = LIST.map(([name, pronoun, hasPhoto, industry, role, photoPrefix = ''], i) => {
   const id = i + 1;
   const s = subj(pronoun);
   return {
     id, name, pronoun, industry, role, age: null,
-    photo: hasPhoto ? `assets/heroes/h${String(id).padStart(2, '0')}${photoVersion ? '-' + photoVersion : ''}.webp` : null,
+    photo: hasPhoto ? `assets/heroes/${photoPrefix}h${String(id).padStart(2, '0')}.webp` : null,
     real: false,
     about: ABOUT[i],
     qa: QA[i],
