@@ -224,7 +224,9 @@ function smoothTo(y) {
   else scrollTo({ top: y, behavior: reduce() ? 'auto' : 'smooth' });
 }
 function scrollToWinners() {
-  const y = $('#winners').getBoundingClientRect().top + scrollY - 8;
+  // к первому заголовку рубрики, под закреплённую панель фильтров (у секции сверху большой отступ — к ней не скроллим)
+  const first = $('#winners .rubric') || $('#winners');
+  const y = first.getBoundingClientRect().top + scrollY - bar.getBoundingClientRect().height - 16;
   smoothTo(y);
 }
 // hero: «Смотреть героев»
@@ -322,7 +324,7 @@ function storyHTML(w) {
       <p class="story__role">${w.role}</p>
       <p class="story__lead">${leadOf(w)}</p>
       ${qa.length ? `<div class="story__qa">${qa.map(({ q, a }, i) => `<section class="qa${i ? '' : ' is-on'}" data-qi="${i}">${q ? `<h3 class="qa__q">${q}</h3>` : ''}${a.map((t) => `<p class="qa__a">${t}</p>`).join('')}</section>`).join('')}</div>
-      ${qa.length > 1 ? `<div class="qa-nav">${qa.map((_, i) => `<button type="button" data-qi="${i}" class="${i ? '' : 'is-on'}" aria-label="Вопрос ${i + 1} из ${qa.length}"></button>`).join('')}</div>` : ''}` : ''}
+      ${qa.length > 1 ? `<div class="qa-nav"><button type="button" class="qa-arr" data-qstep="-1" aria-label="Предыдущий вопрос" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="qa-dots">${qa.map((_, i) => `<button type="button" data-qi="${i}" class="${i ? '' : 'is-on'}" aria-label="Вопрос ${i + 1} из ${qa.length}"></button>`).join('')}</span><button type="button" class="qa-arr" data-qstep="1" aria-label="Следующий вопрос"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}` : ''}
     </div>
   </article>`;
 }
@@ -366,7 +368,7 @@ function openStory(id, { fromPop = false, dir = 0 } = {}) {
   $('#dShare').dataset.share = id;
   const wasOpen = drawer.open;
   drawer.style.transform = ''; drawer.style.transition = '';
-  if (!wasOpen) { lockPage(); drawer.showModal(); }
+  if (!wasOpen) { lockPage(); drawer.showModal(); drawer.tabIndex = -1; drawer.focus({ preventScroll: true }); } // фокус на само окно, а не на стрелку «назад» — иначе на телефоне она сразу подсвечена
   $('#dScroll').scrollTop = 0;
   requestAnimationFrame(() => dBody.firstElementChild.classList.add('in'));
   if (!fromPop) {
@@ -431,9 +433,30 @@ grid.addEventListener('click', (e) => { const t = e.target.closest('.tile'); if 
 setCard(CARD);
 // вопрос-ответ — карусель: точки и клик по выглядывающей карточке <-> прокрутка
 const markQuote = (i) => {
-  $$('.qa-nav button', dBody).forEach((b, k) => b.classList.toggle('is-on', k === i));
-  $$('.story__qa .qa', dBody).forEach((q, k) => q.classList.toggle('is-on', k === i));
+  $$('.qa-nav button[data-qi]', dBody).forEach((b, k) => b.classList.toggle('is-on', k === i));
+  const qs = $$('.story__qa .qa', dBody);
+  qs.forEach((q, k) => q.classList.toggle('is-on', k === i));
+  $$('.qa-arr', dBody).forEach((b) => { const to = i + +b.dataset.qstep; b.disabled = to < 0 || to >= qs.length; });
 };
+// мышью карточки ответов можно тянуть, как пальцем на телефоне
+let qDrag = null;
+dBody.addEventListener('pointerdown', (e) => {
+  const box = e.target.closest('.story__qa'); if (!box || e.pointerType !== 'mouse' || e.button !== 0) return;
+  qDrag = { box, x: e.clientX, left: box.scrollLeft, moved: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!qDrag) return; const dx = e.clientX - qDrag.x;
+  if (!qDrag.moved && Math.abs(dx) < 6) return;
+  if (!qDrag.moved) { qDrag.moved = true; qDrag.box.classList.add('is-drag'); }
+  qDrag.box.scrollLeft = qDrag.left - dx;
+});
+window.addEventListener('pointerup', (e) => {
+  if (!qDrag) return; const { box, moved, x } = qDrag; qDrag = null; if (!moved) return;
+  box.classList.remove('is-drag');
+  const qs = $$('.qa', box), cur = qs.findIndex((q) => q.classList.contains('is-on')), dx = e.clientX - x;
+  showQuote(Math.max(0, Math.min(qs.length - 1, cur + (Math.abs(dx) > 60 ? (dx < 0 ? 1 : -1) : 0))));
+  box.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); // отпускание после перетаскивания — не клик
+});
 const showQuote = (i) => {
   const box = $('.story__qa', dBody), qs = box ? $$('.qa', box) : [];
   if (qs[i]) box.scrollTo({ left: qs[i].offsetLeft - qs[0].offsetLeft, behavior: 'smooth' });
@@ -449,6 +472,7 @@ dBody.addEventListener('scroll', (e) => {
 drawer.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) { openStory(+g.dataset.go, { dir: g.id === 'dPrev' ? -1 : 1 }); return; }
   const cs = e.target.closest('[data-card-step]'); if (cs) { setCard(CARD + +cs.dataset.cardStep); return; }
+  const qst = e.target.closest('[data-qstep]'); if (qst) { const on = $$('.story__qa .qa', dBody).findIndex((q) => q.classList.contains('is-on')); showQuote(on + +qst.dataset.qstep); return; }
   const qb = e.target.closest('[data-qi]'); if (qb && !qb.classList.contains('is-on')) { showQuote(+qb.dataset.qi); return; }
 
   if (e.target === drawer) closeStory();
@@ -499,12 +523,15 @@ document.addEventListener('click', async (e) => {
     ta.remove();
   }
   const msg = ok ? 'Скопировано' : 'Не удалось скопировать';
-  if (b.id === 'dShare') { // иконка: всплывашка под кнопкой
-    const t = b.querySelector('.drawer__toast'); if (t) t.textContent = msg;
-    b.classList.add('is-done'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('is-done'), 1800);
-  } else {
-    b.dataset.label ??= b.textContent; b.textContent = msg;
-    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 1800);
+  { // и в карточке героя, и внизу страницы — один бабл; в карточке он выскакивает вниз
+    // текст кнопки не меняем (иначе она прыгает по ширине) — над ней выскакивает бабл с галочкой и конфетти
+    b.querySelector('.share-bubble')?.remove();
+    const bub = document.createElement('span');
+    bub.className = 'share-bubble' + (ok ? '' : ' is-fail') + (b.id === 'dShare' ? ' is-down' : ''); bub.setAttribute('role', 'status');
+    bub.innerHTML = `${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}<b>${ok ? 'Ссылка скопирована' : msg}</b>`
+      + (ok ? Array.from({ length: 8 }, (_, k) => `<i style="--a:${k * 45 + 10}deg;--d:${34 + (k % 3) * 10}px"></i>`).join('') : '');
+    b.append(bub);
+    clearTimeout(b._t); b._t = setTimeout(() => bub.remove(), 2000);
   }
 });
 
@@ -629,6 +656,13 @@ words.forEach((p) => {
   };
   [...p.childNodes].forEach(wrap);
 });
+// группы: соседние абзацы с одним родителем — один поток слов
+const revealGroups = [];
+words.forEach((p) => {
+  const box = p.parentElement; let g = revealGroups.find((x) => x.box === box);
+  if (!g) { g = { box, ws: [] }; revealGroups.push(g); }
+  g.ws.push(...p.querySelectorAll('.w'));
+});
 
 // ---------- рельеф + скролл ----------
 let wave;
@@ -721,12 +755,13 @@ function onScroll() {
   if (document.body.classList.contains('no-gl')) document.body.style.setProperty('--bgk', (1 - 0.55 * clamp(p)).toFixed(3)); // статичный фон приглушаем ниже первого экрана, как живой
   wave.addEnergy(Math.min(0.25, Math.abs(y - lastY) * 0.0016));
   lastY = y;
-  words.forEach((el) => {
-    const r = el.getBoundingClientRect();
+  // абзацы одного блока красятся как один текст: слово за словом, абзац за абзацем (а не все абзацы разом)
+  revealGroups.forEach(({ box, ws }) => {
+    const r = box.getBoundingClientRect();
     if (r.bottom < -50 || r.top > vh + 50) return;
     const atEnd = y + vh >= document.documentElement.scrollHeight - 60;
     const k = atEnd ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.3));
-    const ws = el.children, on = Math.floor(k * ws.length * 1.15);
+    const on = Math.floor(k * ws.length * 1.15);
     for (let i = 0; i < ws.length; i++) { ws[i].classList.toggle('on', i < on); }
   });
   // шапка: «прокручено» и прогресс чтения
@@ -818,8 +853,7 @@ if (m && WINNERS.some((w) => w.id === +m[1])) {
       box.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.st === c.st)));
       box.querySelectorAll('[data-sh]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sh === c.sh)));
       const u = new URL(location.href); u.searchParams.set('cfg', '1');
-      c.st ? u.searchParams.set('st', c.st) : u.searchParams.delete('st');
-      c.sh !== 'star' ? u.searchParams.set('sh', c.sh) : u.searchParams.delete('sh');
+      u.searchParams.set('st', c.st); u.searchParams.set('sh', c.sh); // пишем всегда: без параметров сайт светлый с аркой
       history.replaceState(history.state, '', u);
     };
     btn.addEventListener('click', () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); });
