@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="../vendor/fonts/exo2.css" />
   <link rel="stylesheet" href="../styles.css" />
   <link rel="stylesheet" href="v3.css?v=f5f49cb6" />
-  <link rel="stylesheet" href="themes.css?v=051b0a28" />
+  <link rel="stylesheet" href="themes.css?v=1c3bd170" />
   <link rel="stylesheet" href="theme-light.css" />
   <!-- оформление: палитра ?st=N и фигура ?sh=… ставим до отрисовки, чтобы не мигал чёрный фон -->
   <script>(function () { var q = new URLSearchParams(location.search), d = document.documentElement, n = q.has('st') ? +q.get('st') : 6, sh = q.get('sh') || 'arch'; /* по умолчанию светлая и арка — выбор заказчика 18.12 */ if ([1, 2, 6, 7].indexOf(n) >= 0) d.dataset.st = n; if (/^(circle|arch|none)$/.test(sh || '')) d.dataset.sh = sh; })();</script>
@@ -120,7 +120,7 @@
         </h1>
       </div>
       <div class="wrap hero__bottom">
-        <p class="hero__lead">Знакомим с молодыми актёрами, режиссёрами, музыкантами, продюсерами, писателями и кураторами, которые определяют будущее российской арт-индустрии.</p>
+        <p class="hero__lead">Знакомим с молодыми актёрами, режиссёрами, музыкантами, продюсерами, писателями и кураторами культурных проектов, которые определяют будущее российского искусства.</p>
         <a class="hero__cta" href="#winners" data-scroll-to="#winners">Смотреть героев</a>
       </div>
     </section>
@@ -128,11 +128,11 @@
     <!-- вступительный текст редакции: пять абзацев -->
     <section class="intro" id="intro">
       <div class="wrap intro__inner">
-        <p>«ВЕДы» встретились с теми, кто уже сегодня меняет культурную среду: заглянули за кулисы съёмочных площадок, вышли за пределы мегаполисов и расширили рамки привычного представления об искусстве.</p>
-        <p>Они молодые творцы, не старше 35 лет. Многие из них входят в творческое молодёжное сообщество «Таврида.АРТ», которое объединяет талантливых представителей разных направлений искусства со всей страны.</p>
+        <p>«ВЕДы» встретились с теми, кто сегодня развивает культурную среду, заглянули за кулисы театров и на съёмочные площадки, вышли за пределы мегаполисов и расширили рамки привычного представления об искусстве.</p>
+        <p>Наши герои моложе 35 лет. Многие из них входят в творческие молодёжные сообщества арт-кластера «Таврида», которые развиваются при поддержке Минкультуры России. Сегодня действуют шесть таких сообществ — в сфере изобразительного искусства, кино, сценарного мастерства и драматургии, театра, современной музыки и литературы. Они объединяют около 2,5 тысячи молодых деятелей культуры со всей страны и помогают им развивать профессиональные навыки, находить единомышленников и воплощать собственные творческие идеи.</p>
         <p>У каждого героя свой путь, амбиции и достижения, но всех объединяет стремление развивать современную российскую культуру.</p>
         <p>Из историй наших героев вы узнаете, как превратить сельский дом культуры в прогрессивный музей, практически в одиночку вывести театр из кризиса и научиться использовать свет как самостоятельный художественный материал.</p>
-        <p>Мы познакомим с открытиями и успехами героев, а также с их взглядом на творчество.</p>
+        <p>Мы познакомим вас с открытиями и успехами молодых деятелей культуры, а также с их взглядами на современное искусство.</p>
       </div>
     </section>
 
@@ -140,20 +140,7 @@
     <section class="winners" id="winners" data-state="1">
       <div class="wrap">
         <h2 class="sr-only">Герои</h2>
-        <div class="bar" id="bar">
-          <div class="bar__chips">
-            <button class="bar__arr bar__arr--l" type="button" aria-label="Прокрутить индустрии назад" tabindex="-1">‹</button>
-            <div class="filters" id="filters" role="group" aria-label="Индустрия"></div>
-            <button class="bar__arr bar__arr--r" type="button" aria-label="Прокрутить индустрии вперёд" tabindex="-1">›</button>
-          </div>
-          <label class="search">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input id="search" type="search" placeholder="Имя" autocomplete="off" aria-label="Поиск героя по имени" />
-          </label>
-        </div>
-        <p class="result" id="result" aria-live="polite"></p>
         <div class="grid" id="grid"></div>
-        <p class="empty" id="empty" hidden>Никого не нашли. <button type="button" data-reset>Сбросить фильтр</button></p>
       </div>
     </section>
 
@@ -165,7 +152,7 @@
             <a class="foot__logo" href="https://ved.vedomosti.ru" aria-label="ВЕДЫ — на главную"><img src="../assets/logo_ved.svg" alt="" width="93" height="40" /></a>
             <button class="btn foot__share" type="button" data-share>Поделиться проектом</button>
             <span>© ВЕДЫ, 2026 · Спецпроект «35 до 35»</span>
-            <span class="foot__ad">Реклама. АНО «Таврида.Арт»16+ Erid:2VfnxxEPYfp</span>
+            <span class="foot__ad">Реклама. АНО «Таврида.Арт» 18+ Erid:2VfnxxEPYfp</span>
           </footer>
         </div>
       </div>
@@ -184,6 +171,6 @@
     <div class="drawer__scroll" id="dScroll"><div id="drawerBody"></div></div>
   </dialog>
 
-  <script type="module" src="main.js?v=0f62841f"></script>
+  <script type="module" src="main.js?v=0e9ffe16"></script>
 </body>
 </html>

@@ -252,3 +252,12 @@ body:not(.v4) .btn[data-share] { position: relative; overflow: visible; }
 .share-bubble.is-down { left: calc(50% - 36px); transform-origin: 36px -30%; }
 .share-bubble.is-down::after { left: 36px; top: auto; bottom: calc(100% - 1px); }
 .share-bubble.is-down::before { display: none; }
+
+/* описание героя: несколько абзацев и ссылки внутри; цитата — после описания */
+.drawer .story__lead + .story__lead { margin-top: 0; }
+.drawer .story__lead a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.drawer .story__lead a:hover { text-decoration-thickness: 2px; }
+blockquote.story__qa { margin-left: 0; margin-right: 0; cursor: auto; }
+
+/* в галерее роль видна целиком, без многоточия */
+.v3 .grid .tile__meta { display: block; -webkit-line-clamp: none; overflow: visible; }

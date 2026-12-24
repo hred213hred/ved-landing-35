@@ -1,7 +1,7 @@
 // v3: сторителлинг главами (одна мысль — одна цифра), индустрии как вход в фильтр,
 // тихие карточки (портрет + имя + строка), сетка/список, поиск, плавающая кнопка фильтра,
 // история героя с адресом #w12 и кнопкой «Назад» браузера.
-import { WINNERS, INDUSTRY_LIST } from './data.js?v=76eada6a';
+import { WINNERS } from './data.js?v=b136cfee';
 import { pixelSVG } from '../pixel.js';
 import { TINTS } from './silk.js';
 // Фон из частиц — необязательный слой. Если браузер не тянет (нет WebGL2, слабое устройство, экономия трафика,
@@ -23,7 +23,6 @@ if (canParticles()) {
   try { ({ createWave } = await import(document.body.dataset.bg === 'silk' ? './silk.js' : './wave.js')); }
   catch (err) { console.warn('[35do35] фон из частиц не загрузился, показываем статичный фон', err); }
 }
-const { TINTS: TINT_OF = {} } = await import('./silk.js'); // цвета рубрик — для линии в шапке (вариант 20)
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -73,7 +72,7 @@ const nameAge = (w) => `${w.name}${w.age ? `, ${w.age}` : ''}`;
 const nbsp = (s) => s
   .replace(/(?<=^|[\s(«„—])([а-яёА-ЯЁa-zA-Z]{1,2}|\d+)[ \t\n]+/g, '$1\u00a0') // lookbehind: цепочки «и в Москве», «35 до 35» за один проход
   .replace(/\s+—/g, '\u00a0—');
-WINNERS.forEach((w) => { w.about = nbsp(w.about); w.role = nbsp(w.role); w.qa = (w.qa || []).map(({ q, a }) => ({ q, a: a.split('\n').map(nbsp) })); });
+WINNERS.forEach((w) => { w.about = w.about.map(nbsp); w.role = nbsp(w.role); w.aka = nbsp(w.aka || ''); w.quote = w.quote.map(nbsp); });
 // типограф на всю страницу: короткие слова и цифры не висят в конце строки (и в том, что дорисует JS)
 function typo(root) {
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('script, style, input, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
@@ -85,60 +84,21 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if 
 // ---------- сетка героев ----------
 const grid = $('#grid');
 const seen = new Set(JSON.parse(localStorage.getItem('v3seen') || '[]'));
-// Раскладки для сравнения (?layout=): headers — заголовок на каждую рубрику; card — рубрика карточкой в сетке;
-// groups — 5 крупных групп; label — без разделителей, рубрика подписью; rows — карусели по рубрикам
-const LAYOUTS = { headers: 'Заголовки', card: 'Рубрика-карточка', groups: '5 групп', label: 'Подпись на карточке', rows: 'Карусели' };
-const LAYOUT = LAYOUTS[new URL(location.href).searchParams.get('layout')] ? new URL(location.href).searchParams.get('layout') : 'headers';
-// 7 сфер из документа редакции → 5 групп: одиночные «Анимация» и «Литература» не стоят отдельно
-const GROUPS = [
-  ['Кино и анимация', ['Кино', 'Анимация']],
-  ['Музыка', ['Музыка']],
-  ['Театр', ['Театр']],
-  ['Искусство и литература', ['Изобразительное искусство', 'Литература']],
-  ['Управление в культуре', ['Управление в культуре']],
-];
-const SECTIONS = GROUPS
-  .map(([key, inds], i) => ({ key, inds, id: `r${i}`, ws: inds.flatMap((n) => WINNERS.filter((w) => w.industry === n)).sort((a, b) => (b.qa.length ? 1 : 0) - (a.qa.length ? 1 : 0)) })) // внутри рубрики сначала герои с ответами на вопросы
-  .filter((x) => x.ws.length);
-const secOf = (key) => SECTIONS.find((x) => x.key === key);
-// порядок для листания историй = порядок на странице
-const ORDER = SECTIONS.flatMap((x) => x.ws);
-const MIXED = new Set(SECTIONS.filter((x) => x.inds.length > 1).flatMap((x) => x.inds));
-// выбрана раскладка «Заголовки»: рубрика — это заголовок над группой, на мини-карточке её не дублируем
-const showInd = (w) => LAYOUT === 'label';
-const tileHTML = (w, attrs = '') => `
-  <button class="tile${seen.has(w.id) ? ' is-seen' : ''}" type="button" id="w${w.id}" data-id="${w.id}" data-industry="${w.industry}" ${attrs}
-    style="--c:${TINTS[w.industry] || TINTS.default}"
-    data-q="${`${w.name} ${w.role} ${w.industry}`.toLowerCase()}" aria-label="${nameAge(w)}. ${w.industry}, ${w.role}">
+// просто галерея из 35 героев: рубрики, фильтр и поиск убраны по решению редакции (23.12.2026)
+const tileHTML = (w) => `
+  <button class="tile${seen.has(w.id) ? ' is-seen' : ''}" type="button" id="w${w.id}" data-id="${w.id}"
+    style="--c:${TINTS[w.tint] || TINTS.default}" aria-label="${nameAge(w)}. ${w.role}">
     <span class="tile__art">${BURST(w.id)}${portrait(w)}</span>
     <span class="tile__name"><u>${nameAge(w)}</u></span>
-    <span class="tile__meta">${showInd(w) ? `<b>${w.industry}</b> · ` : ''}${w.role}</span>
+    <span class="tile__meta">${w.aka ? `${w.aka}<br>` : ''}${w.role}</span>
   </button>`;
-const tiles = (x) => x.ws.map((w) => tileHTML(w)).join('');
-grid.classList.add(`layout-${LAYOUT}`);
-grid.innerHTML = SECTIONS.map((x) => {
-  const c = TINTS[x.key] || TINTS.default;
-  if (LAYOUT === 'card') return `<div class="rcard" id="${x.id}" data-sec="${x.key}" style="--c:${c}"><span class="rcard__name">${x.key}</span></div>${tiles(x)}`;
-  if (LAYOUT === 'groups') return `<h3 class="rubric rubric--group" id="${x.id}" data-sec="${x.key}">${x.key}${x.inds.length > 1 ? `<small>${x.inds.join(' · ')}</small>` : ''}</h3>${tiles(x)}`;
-  if (LAYOUT === 'label') return x.ws.map((w, i) => tileHTML(w, i ? '' : `data-sec="${x.key}"`)).join('');
-  if (LAYOUT === 'rows') return `<section class="rrow" id="${x.id}" data-sec="${x.key}"><h3 class="rubric">${x.key}</h3><div class="rrow__track">${tiles(x)}</div></section>`;
-  return `<h3 class="rubric" id="${x.id}" data-sec="${x.key}">${x.key}</h3>${tiles(x)}`;
-}).join('');
+grid.innerHTML = WINNERS.map(tileHTML).join('');
 paintPx(grid);
-
-// переключатель раскладок — только для сравнения вариантов
-const lay = document.createElement('nav');
-lay.className = 'lay-switch'; lay.setAttribute('aria-label', 'Раскладка (для сравнения)');
-lay.innerHTML = Object.entries(LAYOUTS).map(([k, t], i) => {
-  const u = new URL(location.href); u.searchParams.set('layout', k); u.searchParams.delete('ind'); u.hash = 'winners';
-  return `<a href="${u.pathname}${u.search}${u.hash}"${k === LAYOUT ? ' aria-current="true"' : ''} title="${t}">${i + 1}<span>${t}</span></a>`;
-}).join('');
-if (new URL(location.href).searchParams.has('layout')) document.body.append(lay); // переключатель — только при сравнении по ?layout=
 
 const tileIO = new IntersectionObserver((ents) => ents.forEach((e) => {
   if (!e.isIntersecting) return;
   const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-  const vis = $$('.tile:not([hidden])', grid);
+  const vis = $$('.tile', grid);
   e.target.style.transitionDelay = `${(vis.indexOf(e.target) % cols) * 70}ms`;
   e.target.classList.add('in');
   tileIO.unobserve(e.target);
@@ -146,111 +106,20 @@ const tileIO = new IntersectionObserver((ents) => ents.forEach((e) => {
 $$('.tile', grid).forEach((t) => tileIO.observe(t));
 grid.addEventListener('transitionend', (e) => { if (e.target.classList?.contains('tile')) e.target.style.transitionDelay = ''; });
 
-// ---------- рубрики, поиск, вид ----------
-const filters = $('#filters');
-filters.innerHTML = SECTIONS.map((x) => `<button type="button" data-f="${x.key}">${x.key}</button>`).join('');
-const state = { q: '' };
-const searchEl = $('#search');
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function render() {
-  let n = 0;
-  $$('.tile', grid).forEach((t) => {
-    const ok = !state.q || t.dataset.q.includes(state.q);
-    t.hidden = !ok;
-    if (ok) { n++; if (state.q) t.classList.add('in'); }
-  });
-  // рубрика без видимых героев прячется вместе с чипом
-  SECTIONS.forEach((x) => {
-    const any = x.ws.some((w) => !$(`#w${w.id}`).hidden);
-    if (LAYOUT !== 'label') $(`#${x.id}`).hidden = !any;
-    $(`[data-f="${x.key}"]`, filters).hidden = !any;
-  });
-  // строка под фильтрами — только при поиске
-  $('#result').innerHTML = state.q ? `Поиск «${state.q}»<button type="button" data-reset>Сбросить</button>` : '';
-  $('#result').hidden = !state.q;
-  $('#empty').hidden = n > 0;
-  updateSpy(); updateArrows();
-}
-
-// клик по рубрике — прокрутка к её разделителю (под закреплённую панель)
-const secTarget = (x) => (LAYOUT === 'label' ? x.ws.map((w) => $(`#w${w.id}`)).find((t) => !t.hidden) : $(`#${x.id}`));
-function scrollToRubric(n, smooth = true) {
-  const x = secOf(n); const h = x && secTarget(x); if (!h || h.hidden) return;
-  const top = h.getBoundingClientRect().top + scrollY;
-  const y = top - bar.getBoundingClientRect().height - 8;
-  spyLock = n; clearTimeout(spyT); spyT = setTimeout(() => { spyLock = null; updateSpy(); }, 1100);
-  setSpy(n);
-  if (smooth) smoothTo(y); else scrollTo({ top: y, behavior: 'auto' });
-  wave.pulse(1.2);
-}
-filters.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-f]'); if (!b) return;
-  scrollToRubric(b.dataset.f);
-  const url = new URL(location.href); url.searchParams.set('ind', b.dataset.f); history.replaceState(history.state, '', url);
-});
-
-// подсветка рубрики, которую сейчас листаешь
-let spyCur = null, spyLock = null, spyT;
-function updateSpy() {
-  if (spyLock) return;
-  const line = bar.getBoundingClientRect().bottom + Math.min(160, innerHeight * 0.2);
-  let cur = null;
-  SECTIONS.forEach((x) => { const h = secTarget(x); if (h && !h.hidden && h.getBoundingClientRect().top <= line) cur = x.key; });
-  if (!bar.classList.contains('is-stuck')) cur = null;
-  setSpy(cur);
-}
-function setSpy(cur) {
-  if (cur === spyCur) return;
-  wave.setTint?.(cur);
-  wave.setRubric?.(SECTIONS.findIndex((x) => x.key === cur));
-  window.__rubricObjects?.set(cur);
-  if (cur && TINT_OF[cur]) document.documentElement.style.setProperty('--rub', TINT_OF[cur]);
-  spyCur = cur;
-  $$('button', filters).forEach((b) => { const on = b.dataset.f === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
-  const onChip = $('.is-on', filters);
-  if (onChip) filters.scrollTo({ left: onChip.offsetLeft - filters.clientWidth / 2 + onChip.offsetWidth / 2, behavior: reduce() ? 'auto' : 'smooth' });
-}
-
-searchEl.addEventListener('input', () => { state.q = searchEl.value.trim().toLowerCase(); render(); });
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('[data-reset]')) return;
-  state.q = ''; searchEl.value = ''; render();
-});
 // плавный скролл: Lenis, если загрузился; иначе — нативный smooth
 function smoothTo(y) {
   if (window.__lenis && !reduce()) window.__lenis.scrollTo(y, { duration: 1.2 });
   else scrollTo({ top: y, behavior: reduce() ? 'instant' : 'smooth' });
 }
 function scrollToWinners() {
-  // Доводим панель до верхнего края, чтобы фильтры сразу стали видны.
-  smoothTo(bar.getBoundingClientRect().top + scrollY);
+  smoothTo(grid.getBoundingClientRect().top + scrollY - 88); // отступ под шапку
 }
 // hero: «Смотреть героев»
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-scroll-to]'); if (!a) return;
   e.preventDefault(); scrollToWinners();
 });
-
-// ---------- закреплённая панель фильтров ----------
-const bar = $('#bar');
-const chipsBox = $('.bar__chips');
-const updateStuck = () => {
-  // При переходе к первой рубрике над панелью остаётся зазор 8px и округление скролла.
-  bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top < 9);
-};
-new ResizeObserver(() => {
-  requestAnimationFrame(() => bar.style.setProperty('--bar-h', bar.offsetHeight + 'px'));
-}).observe(bar);
-function updateArrows() {
-  const max = filters.scrollWidth - filters.clientWidth;
-  chipsBox.classList.toggle('can-l', filters.scrollLeft > 4);
-  chipsBox.classList.toggle('can-r', filters.scrollLeft < max - 4);
-}
-filters.addEventListener('scroll', updateArrows, { passive: true });
-addEventListener('resize', updateArrows);
-$('.bar__arr--l').addEventListener('click', () => filters.scrollBy({ left: -filters.clientWidth * 0.7, behavior: 'smooth' }));
-$('.bar__arr--r').addEventListener('click', () => filters.scrollBy({ left: filters.clientWidth * 0.7, behavior: 'smooth' }));
 
 // ---------- история героя ----------
 const drawer = $('#drawer');
@@ -294,23 +163,18 @@ function setCard(n) {
 }
 
 function storyHTML(w) {
-  // формат: фото на поле со звездой → имя → кто он → абзац → вопросы и ответы героя
-  const qa = w.qa || [];
+  // формат: фото на поле со звездой → имя → кто он → описание → цитата
   return `
-  <article class="story" style="--c:${TINTS[w.industry] || TINTS.default}">
+  <article class="story" style="--c:${TINTS[w.tint] || TINTS.default}">
     <div class="story__art">${BURST(w.id + 100)}${portrait(w)}</div>
     <div class="story__body">
-      <p class="story__ind">${w.industry}</p>
       <h2 class="story__name">${w.name}</h2>
-      <p class="story__role">${w.role}</p>
-      <p class="story__lead">${leadOf(w)}</p>
-      ${qa.length ? `<div class="story__qa">${qa.map(({ q, a }, i) => `<section class="qa${i ? '' : ' is-on'}" data-qi="${i}">${q ? `<h3 class="qa__q">${q}</h3>` : ''}${a.map((t) => `<p class="qa__a">${t}</p>`).join('')}</section>`).join('')}</div>
-      ${qa.length > 1 ? `<div class="qa-nav"><button type="button" class="qa-arr" data-qstep="-1" aria-label="Предыдущий вопрос" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="qa-dots">${qa.map((_, i) => `<button type="button" data-qi="${i}" class="${i ? '' : 'is-on'}" aria-label="Вопрос ${i + 1} из ${qa.length}"></button>`).join('')}</span><button type="button" class="qa-arr" data-qstep="1" aria-label="Следующий вопрос"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}` : ''}
+      <p class="story__role">${w.aka ? `${w.aka}<br>` : ''}${w.role}</p>
+      ${w.about.map((t) => `<p class="story__lead">${t}</p>`).join('')}
+      <blockquote class="story__qa"><div class="qa is-on">${w.quote.map((t) => `<p class="qa__a">${t}</p>`).join('')}</div></blockquote>
     </div>
   </article>`;
 }
-const leadOf = (w) => w.about;
-const visibleList = () => ORDER.filter((w) => !$(`#w${w.id}`).hidden);
 
 // телефон: пока открыта карточка, страница под ней заморожена. Иначе на iOS (Safari и Chrome) жест внутри карточки
 // докручивает страницу: браузер прячет/показывает свои панели, модалка меняет высоту, а под ней прыгает сетка героев
@@ -337,8 +201,7 @@ function unlockPage() {
 }
 function openStory(id, { fromPop = false, dir = 0 } = {}) {
   const w = WINNERS.find((x) => x.id === id); if (!w) return;
-  let list = visibleList();
-  if (!list.includes(w)) { state.q = ''; searchEl.value = ''; render(); list = visibleList(); }
+  const list = WINNERS;
   const i = list.indexOf(w);
   const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
   dBody.dataset.dir = dir; // направление перелистывания: 1 — следующий, -1 — предыдущий
@@ -412,50 +275,9 @@ function closeStory({ fromPop = false, swiped = false } = {}) {
 }
 grid.addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openStory(+t.dataset.id); });
 setCard(CARD);
-// вопрос-ответ — карусель: точки и клик по выглядывающей карточке <-> прокрутка
-const markQuote = (i) => {
-  $$('.qa-nav button[data-qi]', dBody).forEach((b, k) => b.classList.toggle('is-on', k === i));
-  const qs = $$('.story__qa .qa', dBody);
-  qs.forEach((q, k) => q.classList.toggle('is-on', k === i));
-  $$('.qa-arr', dBody).forEach((b) => { const to = i + +b.dataset.qstep; b.disabled = to < 0 || to >= qs.length; });
-};
-// мышью карточки ответов можно тянуть, как пальцем на телефоне
-let qDrag = null;
-dBody.addEventListener('pointerdown', (e) => {
-  const box = e.target.closest('.story__qa'); if (!box || e.pointerType !== 'mouse' || e.button !== 0) return;
-  qDrag = { box, x: e.clientX, left: box.scrollLeft, moved: false };
-});
-window.addEventListener('pointermove', (e) => {
-  if (!qDrag) return; const dx = e.clientX - qDrag.x;
-  if (!qDrag.moved && Math.abs(dx) < 6) return;
-  if (!qDrag.moved) { qDrag.moved = true; qDrag.box.classList.add('is-drag'); }
-  qDrag.box.scrollLeft = qDrag.left - dx;
-});
-window.addEventListener('pointerup', (e) => {
-  if (!qDrag) return; const { box, moved, x } = qDrag; qDrag = null; if (!moved) return;
-  box.classList.remove('is-drag');
-  const qs = $$('.qa', box), cur = qs.findIndex((q) => q.classList.contains('is-on')), dx = e.clientX - x;
-  showQuote(Math.max(0, Math.min(qs.length - 1, cur + (Math.abs(dx) > 60 ? (dx < 0 ? 1 : -1) : 0))));
-  box.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); // отпускание после перетаскивания — не клик
-});
-const showQuote = (i) => {
-  const box = $('.story__qa', dBody), qs = box ? $$('.qa', box) : [];
-  if (qs[i]) box.scrollTo({ left: qs[i].offsetLeft - qs[0].offsetLeft, behavior: 'smooth' });
-  markQuote(i);
-};
-dBody.addEventListener('scroll', (e) => {
-  const box = e.target; if (!box.classList || !box.classList.contains('story__qa')) return;
-  const qs = $$('.qa', box), x = box.scrollLeft;
-  let best = 0;
-  qs.forEach((q, k) => { if (Math.abs(q.offsetLeft - qs[0].offsetLeft - x) < Math.abs(qs[best].offsetLeft - qs[0].offsetLeft - x)) best = k; });
-  markQuote(best);
-}, true);
 drawer.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) { openStory(+g.dataset.go, { dir: g.id === 'dPrev' ? -1 : 1 }); return; }
   const cs = e.target.closest('[data-card-step]'); if (cs) { setCard(CARD + +cs.dataset.cardStep); return; }
-  const qst = e.target.closest('[data-qstep]'); if (qst) { const on = $$('.story__qa .qa', dBody).findIndex((q) => q.classList.contains('is-on')); showQuote(on + +qst.dataset.qstep); return; }
-  const qb = e.target.closest('[data-qi]'); if (qb && !qb.classList.contains('is-on')) { showQuote(+qb.dataset.qi); return; }
-
   if (e.target === drawer) closeStory();
 });
 // клик мимо модалки (по затемнению) закрывает её: проверяем по координатам, а не по target —
@@ -568,7 +390,7 @@ const IV = IV_CMP ? Math.min(IV_LIST.length, Math.max(0, +IV_Q.get('iv') || 0)) 
       const q2 = p4.replace('прогрессивный музей', `прогрессивный музей ${pill(24, 'Анастасия Быкова')}`)
         .replace('вывести театр из кризиса', `вывести театр из кризиса ${pill(20, 'Андрей Соколов')}`)
         .replace('художественный материал', `художественный материал ${pill(2, 'Вера Линник')}`);
-      const q1 = p1.replace('съёмочных площадок', `съёмочных площадок ${pill(1, 'Глеб Калюжный')}`);
+      const q1 = p1.replace('съёмочные площадки', `съёмочные площадки ${pill(1, 'Глеб Калюжный')}`);
       h = `<div class="iv-center"><p>${q1}</p><p>${q2}</p><p>${p5}</p></div>`;
     }
     if (IV === 5) {
@@ -716,7 +538,7 @@ setHeader(HV);
 
 // ---------- плавный скролл ----------
 if (!reduce()) import('../vendor/lenis.mjs') /* lenis@1.1.20, лежит у нас */.then(({ default: Lenis }) => {
-  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, prevent: (n) => !!n.closest?.('dialog, .filters, .story__qa') });
+  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, prevent: (n) => !!n.closest?.('dialog') });
   window.__lenis = lenis;
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
@@ -747,7 +569,6 @@ function onScroll() {
   // шапка: «прокручено» и прогресс чтения
   topBar.classList.toggle('is-scrolled', y > 8);
   topBar.style.setProperty('--p', clamp(y / Math.max(1, document.documentElement.scrollHeight - vh)));
-  updateStuck(); updateSpy();
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', onScroll);
@@ -755,9 +576,6 @@ document.addEventListener('visibilitychange', () => wave.setPaused(document.hidd
 
 
 // ---------- старт ----------
-render();
-const startInd = new URL(location.href).searchParams.get('ind');
-if (startInd && secOf(startInd) && !location.hash) requestAnimationFrame(() => scrollToRubric(startInd, false));
 onScroll();
 requestAnimationFrame(() => document.body.classList.add('is-ready'));
 const m = location.hash.match(/^#w(\d+)$/);
