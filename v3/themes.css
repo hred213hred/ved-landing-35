@@ -266,3 +266,13 @@ blockquote.story__qa { margin-left: 0; margin-right: 0; cursor: auto; }
 .v3 .drawer .story__name:has(+ .story__age) { margin-bottom: 6px; }
 .story__age { margin: 0 0 4px; font-size: 16px; line-height: 1.4; font-weight: 400; }
 @media (max-width: 767px) { .story__age { font-size: 15px; } }
+
+/* совсем узкие экраны (меньше 360): герои в один столбик */
+@media (max-width: 359px) { .v3 .grid:not(.is-list) { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
+/* планшет (768–1100): фото героя во всю ширину окна, чтобы по бокам не было видно обрез снимка; лишнее уходит под нижний край */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .drawer[data-card="6"] { inset: 0; margin: auto; width: min(640px, calc(100vw - 48px)); max-height: none; border-radius: 18px; }
+  .drawer[data-card="6"] .story__art .pic { inset: 64px auto auto 0; width: 100%; height: auto; aspect-ratio: 1; translate: none; }
+  html[data-sh="arch"] .drawer[data-card="6"] .story__art .burst { width: 68cqw !important; height: calc(100% - 64px - 4cqw) !important; }
+}
