@@ -261,3 +261,8 @@ blockquote.story__qa { margin-left: 0; margin-right: 0; cursor: auto; }
 
 /* в галерее роль видна целиком, без многоточия */
 .v3 .grid .tile__meta { display: block; -webkit-line-clamp: none; overflow: visible; }
+
+/* возраст в открытой карточке — своя спокойная строка между именем и ролью */
+.v3 .drawer .story__name:has(+ .story__age) { margin-bottom: 6px; }
+.story__age { margin: 0 0 4px; font-size: 16px; line-height: 1.4; font-weight: 400; }
+@media (max-width: 767px) { .story__age { font-size: 15px; } }

@@ -1,7 +1,7 @@
 // v3: сторителлинг главами (одна мысль — одна цифра), индустрии как вход в фильтр,
 // тихие карточки (портрет + имя + строка), сетка/список, поиск, плавающая кнопка фильтра,
 // история героя с адресом #w12 и кнопкой «Назад» браузера.
-import { WINNERS } from './data.js?v=a809fc91';
+import { WINNERS } from './data.js?v=7fc2d469';
 import { pixelSVG } from '../pixel.js';
 import { TINTS } from './silk.js';
 // Фон из частиц — необязательный слой. Если браузер не тянет (нет WebGL2, слабое устройство, экономия трафика,
@@ -65,7 +65,6 @@ const SIL = () => {
   <path d="M18 240c4-58 38-96 82-96s78 38 82 96z" fill="url(#${id})"/></svg>`;
 };
 const portrait = (w) => (w.photo ? `<img class="pic" data-id="${w.id}" src="../${w.photo}" alt="" loading="lazy" />` : SIL());
-const nameAge = (w) => `${w.name}${w.age ? `, ${w.age}` : ''}`;
 
 
 // ---------- типограф ----------
@@ -87,9 +86,9 @@ const seen = new Set(JSON.parse(localStorage.getItem('v3seen') || '[]'));
 // просто галерея из 35 героев: рубрики, фильтр и поиск убраны по решению редакции (23.12.2026)
 const tileHTML = (w) => `
   <button class="tile${seen.has(w.id) ? ' is-seen' : ''}" type="button" id="w${w.id}" data-id="${w.id}"
-    style="--c:${TINTS[w.tint] || TINTS.default}" aria-label="${nameAge(w)}. ${w.role}">
+    style="--c:${TINTS[w.tint] || TINTS.default}" aria-label="${w.name}. ${w.role}">
     <span class="tile__art">${BURST(w.id)}${portrait(w)}</span>
-    <span class="tile__name"><u>${nameAge(w)}</u></span>
+    <span class="tile__name"><u>${w.name}</u></span>
     <span class="tile__meta">${w.aka ? `${w.aka}<br>` : ''}${w.role}</span>
   </button>`;
 grid.innerHTML = WINNERS.map(tileHTML).join('');
@@ -168,10 +167,10 @@ function storyHTML(w) {
   <article class="story" style="--c:${TINTS[w.tint] || TINTS.default}">
     <div class="story__art">${BURST(w.id + 100)}${portrait(w)}</div>
     <div class="story__body">
-      <h2 class="story__name">${w.name}</h2>
-      <p class="story__role">${w.aka ? `${w.aka}<br>` : ''}${w.role}</p>
+      <h2 class="story__name">${w.name}</h2>${w.age ? `<p class="story__age">${w.age}</p>` : ''}
+      <p class="story__role">${w.role}</p>
       ${w.about.map((t) => `<p class="story__lead">${t}</p>`).join('')}
-      <blockquote class="story__qa"><div class="qa is-on">${w.quote.map((t) => `<p class="qa__a">${t}</p>`).join('')}</div></blockquote>
+      ${w.quote.length ? `<blockquote class="story__qa"><div class="qa is-on">${w.quote.map((t) => `<p class="qa__a">${t}</p>`).join('')}</div></blockquote>` : ''}
     </div>
   </article>`;
 }
@@ -207,8 +206,8 @@ function openStory(id, { fromPop = false, dir = 0 } = {}) {
   dBody.dataset.dir = dir; // направление перелистывания: 1 — следующий, -1 — предыдущий
   dBody.innerHTML = storyHTML(w);
   paintPx(dBody);
-  $('#dPrev').dataset.go = prev.id; $('#dPrev').title = nameAge(prev);
-  $('#dNext').dataset.go = next.id; $('#dNext').title = nameAge(next);
+  $('#dPrev').dataset.go = prev.id; $('#dPrev').title = prev.name;
+  $('#dNext').dataset.go = next.id; $('#dNext').title = next.name;
   $('#dShare').dataset.share = id;
   const wasOpen = drawer.open;
   drawer.style.transform = ''; drawer.style.transition = '';
