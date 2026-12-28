@@ -1,7 +1,7 @@
 // v3: сторителлинг главами (одна мысль — одна цифра), индустрии как вход в фильтр,
 // тихие карточки (портрет + имя + строка), сетка/список, поиск, плавающая кнопка фильтра,
 // история героя с адресом #w12 и кнопкой «Назад» браузера.
-import { WINNERS } from './data.js?v=3108cd17';
+import { WINNERS } from './data.js?v=49d75536';
 import { pixelSVG } from '../pixel.js';
 import { TINTS } from './silk.js';
 // Фон из частиц — необязательный слой. Если браузер не тянет (нет WebGL2, слабое устройство, экономия трафика,
@@ -167,7 +167,7 @@ function storyHTML(w) {
   <article class="story" style="--c:${TINTS[w.tint] || TINTS.default}">
     <div class="story__art">${BURST(w.id + 100)}${portrait(w)}</div>
     <div class="story__body">
-      <h2 class="story__name">${w.name}</h2>${w.age ? `<p class="story__age">${w.age}</p>` : ''}
+      <h2 class="story__name">${w.name}</h2>${w.age ? `<p class="story__age">${w.age.split(' | ').map((p) => `<span>${p}</span>`).join(' ')}</p>` : ''}
       <p class="story__role">${w.role}</p>
       ${w.about.map((t) => `<p class="story__lead">${t}</p>`).join('')}
       ${w.quote.length ? `<blockquote class="story__qa"><div class="qa is-on">${w.quote.map((t) => `<p class="qa__a">${t}</p>`).join('')}</div></blockquote>` : ''}

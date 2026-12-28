@@ -276,3 +276,8 @@ blockquote.story__qa { margin-left: 0; margin-right: 0; cursor: auto; }
   .drawer[data-card="6"] .story__art .pic { inset: 64px auto auto 0; width: 100%; height: auto; aspect-ratio: 1; translate: none; }
   html[data-sh="arch"] .drawer[data-card="6"] .story__art .burst { width: 68cqw !important; height: calc(100% - 64px - 4cqw) !important; }
 }
+
+/* дуэты и группа: люди в строку через черту; при переносе черта в начале строки прячется под обрезку слева */
+.story__age { display: flex; flex-wrap: wrap; margin-left: -1.1em; clip-path: inset(0 0 0 1em); }
+.story__age span { position: relative; padding-left: 1.1em; white-space: nowrap; }
+.story__age span::before { content: '|'; position: absolute; left: .42em; opacity: .4; }
