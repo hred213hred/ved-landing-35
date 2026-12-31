@@ -82,7 +82,12 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if 
 
 // ---------- сетка героев ----------
 const grid = $('#grid');
-const seen = new Set(JSON.parse(localStorage.getItem('v3seen') || '[]'));
+// При запрете хранилища отметки остаются в памяти открытой страницы.
+const seen = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem('v3seen') || '[]');
+  if (Array.isArray(saved)) WINNERS.forEach(({ id }) => { if (saved.includes(id)) seen.add(id); });
+} catch { /* Хранилище недоступно или сохранённый JSON повреждён. */ }
 // просто галерея из 35 героев: рубрики, фильтр и поиск убраны по решению редакции (23.12.2026)
 const tileHTML = (w) => `
   <button class="tile${seen.has(w.id) ? ' is-seen' : ''}" type="button" id="w${w.id}" data-id="${w.id}"
@@ -123,7 +128,15 @@ document.addEventListener('click', (e) => {
 // ---------- история героя ----------
 const drawer = $('#drawer');
 const dBody = $('#drawerBody');
-let curId = null;
+const landingTitle = document.title;
+let opener = null;
+let closeTimer;
+function revealTile(tile, offset = 88) {
+  const y = tile.getBoundingClientRect().top + scrollY - clamp(offset, 0, Math.max(0, innerHeight - 80));
+  if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo({ top: y, behavior: 'instant' });
+  if (lockY !== null) lockY = scrollY;
+}
 
 // 20 вариантов карточки для сравнения (?card=N): [название, геометрия окна, раскладка, цитаты: two | one]
 const CARDS = [
@@ -210,18 +223,33 @@ function openStory(id, { fromPop = false, dir = 0 } = {}) {
   $('#dNext').dataset.go = next.id; $('#dNext').title = next.name;
   $('#dShare').dataset.share = id;
   const wasOpen = drawer.open;
+  clearTimeout(closeTimer);
+  drawer.classList.remove('closing');
+  if (fromPop) {
+    // При «Вперёд» возвращаем исходную плитку, даже если в окне листали героев.
+    const entry = history.state?.story === id ? history.state : null;
+    opener = document.getElementById('w' + entry?.opener) || document.getElementById('w' + id);
+    revealTile(opener, entry?.offset);
+  } else if (!wasOpen) {
+    opener = document.getElementById('w' + id);
+  }
   drawer.style.transform = ''; drawer.style.transition = '';
   if (!wasOpen) { lockPage(); drawer.showModal(); drawer.tabIndex = -1; drawer.focus({ preventScroll: true }); } // фокус на само окно, а не на стрелку «назад» — иначе на телефоне она сразу подсвечена
   $('#dScroll').scrollTop = 0;
   requestAnimationFrame(() => dBody.firstElementChild.classList.add('in'));
   if (!fromPop) {
     const url = `${location.pathname}${location.search}#w${id}`;
-    if (wasOpen || history.state?.story) history.replaceState({ story: id }, '', url);
-    else history.pushState({ story: id }, '', url);
+    if (wasOpen) {
+      // Прямая ссылка не добавляла запись в историю. Закрытие должно оставить читателя на странице.
+      const state = history.state?.story ? { ...history.state, story: id } : history.state;
+      history.replaceState(state, '', url);
+    } else {
+      history.pushState({ story: id, opener: id, offset: opener.getBoundingClientRect().top }, '', url);
+    }
   }
-  curId = id;
   document.title = `${w.name} — 35 до 35 | ВЕДЫ`;
-  seen.add(id); localStorage.setItem('v3seen', JSON.stringify([...seen]));
+  seen.add(id);
+  try { localStorage.setItem('v3seen', JSON.stringify([...seen])); } catch { /* Только в памяти. */ }
   $(`#w${id}`).classList.add('is-seen');
   wave.setPaused(true);
 }
@@ -261,15 +289,25 @@ const MOB = matchMedia('(max-width: 767px)');
 }
 $('#dScroll').addEventListener('scroll', (e) => drawer.classList.toggle('is-scrolled', e.target.scrollTop > 220), { passive: true });
 function closeStory({ fromPop = false, swiped = false } = {}) {
-  if (!drawer.open) return;
-  if (swiped) { drawer.close(); unlockPage(); } // уже уехала вниз жестом
-  else { drawer.classList.add('closing'); setTimeout(() => { drawer.close(); drawer.classList.remove('closing'); unlockPage(); }, 300); }
+  if (!drawer.open || drawer.classList.contains('closing')) return;
+  function finishClose() {
+    drawer.close();
+    drawer.classList.remove('closing');
+    unlockPage();
+    const rect = opener.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) revealTile(opener);
+    opener.focus({ preventScroll: true });
+  }
+  if (swiped) finishClose();
+  else {
+    drawer.classList.add('closing');
+    closeTimer = setTimeout(finishClose, 300);
+  }
   if (!fromPop) {
     if (history.state?.story) history.back();
     else history.replaceState(null, '', location.pathname + location.search);
   }
-  document.title = '35 до 35: кто сегодня формирует культуру? | ВЕДЫ';
-  const t = $(`#w${curId}`); if (t) t.focus({ preventScroll: true });
+  document.title = landingTitle;
   wave.setPaused(false);
 }
 grid.addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openStory(+t.dataset.id); });
@@ -579,8 +617,12 @@ onScroll();
 requestAnimationFrame(() => document.body.classList.add('is-ready'));
 const m = location.hash.match(/^#w(\d+)$/);
 if (m && WINNERS.some((w) => w.id === +m[1])) {
-  $('#winners').scrollIntoView();
-  setTimeout(() => openStory(+m[1], { fromPop: true }), 300);
+  const showLinkedStory = () => {
+    if (location.hash === m[0] && !drawer.open) openStory(+m[1], { fromPop: true });
+  };
+  if (document.documentElement.classList.contains('gated')) {
+    window.addEventListener('gate-open', showLinkedStory, { once: true });
+  } else showLinkedStory();
 }
 
 // телефон: свой тонкий скроллбар справа в карточке. Системный на iOS прячется, пока не листаешь,

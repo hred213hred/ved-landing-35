@@ -49,6 +49,7 @@ html[data-st="6"], html[data-st="6"] body {
 }
 html[data-st="6"] .chapter__num { background-image: linear-gradient(180deg, #16161c 0%, var(--num-a) 45%, var(--num-b) 100%); }
 html[data-st="6"] .scene { opacity: .9; }
+html[data-st="6"] body.no-gl::before { filter: grayscale(1) invert(1); mix-blend-mode: multiply; }
 html[data-st="6"] .logo img, html[data-st="6"] .top__logo img, html[data-st="6"] .foot__logo img { filter: invert(1) hue-rotate(180deg); }
 html[data-st="6"] .drawer__nav, html[data-st="6"] .drawer__share, html[data-st="6"] .card-switch { color: #16161c !important; background: rgba(255,255,255,.85) !important; border-color: rgba(22,22,28,.12) !important; }
 
@@ -211,23 +212,30 @@ body:not(.v4) .btn[data-share] { position: relative; overflow: visible; }
   .v3 .outro .foot .foot__share { width: 100%; max-width: 420px; }
 }
 
-/* ===== окно героя на планшете (768–1100): как на телефоне — фото сверху, текст под ним, листается всё окно ===== */
-@media (min-width: 768px) and (max-width: 1100px) {
-  .drawer[data-card="6"] { --h: 92vh; width: min(760px, calc(100vw - 48px)); height: var(--h); }
-  .drawer[data-card="6"] .drawer__scroll { overflow-y: auto; overscroll-behavior: contain; }
+/* Панель остаётся над областью прокрутки, портрет занимает квадрат целиком. */
+@media (max-width: 1100px) {
+  .drawer[data-card="6"][open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .drawer[data-card="6"] .drawer__bar { position: relative; background: var(--bg-deep); }
+  .drawer[data-card="6"] .drawer__scroll { height: auto; overflow-y: auto; overscroll-behavior: contain; }
   .drawer[data-card="6"] #drawerBody { height: auto; }
-  .drawer[data-card="6"] .story, .drawer[data-card="6"][data-lay] .story { height: auto; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: min(62vh, 560px) auto !important; }
-  .drawer[data-card="6"] .story__art { height: 100%; }
+  .drawer[data-card="6"][data-lay] .story { height: auto; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto !important; }
+  .drawer[data-card="6"] .story__art { width: 100%; height: auto; aspect-ratio: 1; align-self: start; }
+  .drawer[data-card="6"] .story__art .pic { inset: 0; width: 100%; height: 100%; }
+  .drawer[data-card="6"] .sbar { grid-row: 2; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .drawer[data-card="6"] { inset: 0; margin: auto; width: min(640px, calc(100vw - 48px)); height: 92dvh; max-height: none; border-radius: 18px; }
   .drawer[data-card="6"] .story__body { overflow: visible; padding: 28px 36px 36px; }
   .drawer[data-card="6"] .story__body::after { display: none; }
   .drawer[data-card="6"] .story__qa { margin-right: 0; padding-right: 10px; }
 }
-@media (min-width: 768px) and (max-width: 1100px) { .drawer[data-card="6"] .drawer__bar { background: rgba(var(--bg-deep-rgb), .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
-/* планшет: фото героя — целый квадрат по центру, ниже панели кнопок, ничего не обрезается */
-@media (min-width: 768px) and (max-width: 1100px) {
-  .drawer[data-card="6"] .story, .drawer[data-card="6"][data-lay] .story { grid-template-rows: min(66vh, 600px) auto !important; }
-  .drawer[data-card="6"] .story__art { container-type: size; }
-  .drawer[data-card="6"] .story__art .pic { inset: 64px auto 0 50%; width: auto; height: calc(100% - 64px); aspect-ratio: 1; translate: -50% 0; }
+@media (min-width: 540px) and (max-width: 767px) and (orientation: landscape),
+	(min-width: 768px) and (max-width: 1100px) and (max-height: 860px) {
+  .drawer[data-card="6"] { width: min(100%, 960px); }
+  .drawer[data-card="6"][data-lay] .story { grid-template-columns: min(42%, 92dvh - 66px) minmax(0, 1fr) !important; grid-template-rows: auto !important; }
+  .drawer[data-card="6"] .story__art { position: sticky; top: 0; }
+  .drawer[data-card="6"] .story__body { padding: 12px 20px 28px; }
+  .drawer[data-card="6"] .story__name { font-size: clamp(24px, 3.6vw, 34px); overflow-wrap: anywhere; }
 }
 /* мобайл: ответы шире и плотнее, поля слева и справа одинаковые (20px до края, тень карточки упирается в то же поле) */
 @media (max-width: 767px) {
@@ -269,13 +277,6 @@ blockquote.story__qa { margin-left: 0; margin-right: 0; cursor: auto; }
 
 /* совсем узкие экраны (меньше 360): герои в один столбик */
 @media (max-width: 359px) { .v3 .grid:not(.is-list) { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
-
-/* планшет (768–1100): фото героя во всю ширину окна, чтобы по бокам не было видно обрез снимка; лишнее уходит под нижний край */
-@media (min-width: 768px) and (max-width: 1100px) {
-  .drawer[data-card="6"] { inset: 0; margin: auto; width: min(640px, calc(100vw - 48px)); max-height: none; border-radius: 18px; }
-  .drawer[data-card="6"] .story__art .pic { inset: 64px auto auto 0; width: 100%; height: auto; aspect-ratio: 1; translate: none; }
-  html[data-sh="arch"] .drawer[data-card="6"] .story__art .burst { width: 68cqw !important; height: calc(100% - 64px - 4cqw) !important; }
-}
 
 /* дуэты и группа: люди в строку через черту; при переносе черта в начале строки прячется под обрезку слева */
 .story__age { display: flex; flex-wrap: wrap; margin-left: -1.1em; clip-path: inset(0 0 0 1em); }
